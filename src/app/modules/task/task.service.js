@@ -17,16 +17,16 @@ module.exports.getAllTaskServiceById = async id => {
     path: 'userId',
     select: '-password -wishlist -task -role -contract', // Exclude the 'password' field
   });
-  console.log(result, 'resulttttttt');
+  // console.log(result, 'resulttttttt');
   return result;
 };
 
 module.exports.getTaskServiceById = async id => {
-  const result = await Task.findOne({ userId: id }).populate({
+  const result = await Task.findOne({ _id: id }).populate({
     path: 'userId',
     select: '-password -wishlist -task -role -contract', // Exclude the 'password' field
   });
-  console.log(result, 'resulttttttt');
+  // console.log(result, 'resulttttttt');
   return result;
 };
 
@@ -43,5 +43,13 @@ module.exports.updateTaskService = async (storeId, data) => {
 
 exports.deleteTaskService = async id => {
   const result = await Task.deleteOne({ _id: id });
+  return result;
+};
+
+exports.bulkDeleteTaskService = async ids => {
+  console.log(ids, 'idssssssss')
+  const result = await Task.deleteMany({ _id: { $in: ids } });
+
+  console.log(result);
   return result;
 };

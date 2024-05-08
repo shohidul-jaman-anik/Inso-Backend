@@ -1,111 +1,112 @@
+const httpStatus = require('http-status');
 const {
   addTaskServices,
   getTaskServiceById,
   updateTaskService,
   deleteTaskService,
   getAllTaskServiceById,
+  bulkDeleteTaskService,
 } = require('./task.service');
+// const { catchAsync } = require('../../../shared/catchAsync');
+// const { sendResponse } = require('../../../shared/sendResponse');
+const { default: mongoose } = require('mongoose');
+const { sendResponse } = require('../../../shared/sendResponse');
+const { catchAsync } = require('../../../shared/catchAsync');
 
-module.exports.addTask = async (req, res, next) => {
+module.exports.addTask = catchAsync(async (req, res) => {
   // console.log(req.body, "blog dataaaa");
-  try {
-    const data = req.body;
-    const userId = req.body.userId;
-    const result = await addTaskServices(userId, data);
+  const data = req.body;
+  const userId = req.body.userId;
+  const result = await addTaskServices(userId, data);
+  
+  sendResponse(res, {
+    statusCode: httpStatus.CREATED,
+    success: true,
+    message: 'Add Task Successfully',
+    data: result,
+  });
+});
 
-    res.status(200).json({
-      status: 'success',
-      message: 'Add Task Successfully',
-      data: result,
-    });
-  } catch (error) {
-    res.status(400).json({
-      status: 'fail',
-      message: "Task doesn't add successfully",
-      error: error.message,
-    });
-  }
-};
-
-module.exports.getAllTask = async (req, res) => {
+module.exports.getAllTask = catchAsync(async (req, res) => {
   const userId = req.params.userId;
   console.log(userId, 'all taskk userId');
-  try {
-    const result = await getAllTaskServiceById(userId);
-    res.status(200).json({
-      status: 'Success',
-      message: 'Successfully Get all task ',
-      data: result,
-    });
-  } catch (error) {
-    res.status(400).json({
-      status: 'fail',
-      message: "Couldn't not Get all task",
-      error: error.message,
-    });
-  }
-};
+  const result = await getAllTaskServiceById(userId);
+  
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Successfully Get all task ',
+    data: result,
+  });
+});
 
-module.exports.getTaskById = async (req, res) => {
+module.exports.getTaskById = catchAsync(async (req, res) => {
   const { id } = req.params;
   console.log(id, 'taskk idddd');
-  try {
-    const result = await getTaskServiceById(id);
-    res.status(200).json({
-      status: 'Success',
-      message: 'Get task by id successfully',
-      data: result,
-    });
-  } catch (error) {
-    res.status(400).json({
+
+  const result = await getTaskServiceById(id);
+  res.status(200).json({
+    status: 'Success',
+    message: 'Get task by id successfully',
+    data: result,
+  });
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Add Tenent Contract By Id Successfully',
+    data: result,
+  });
+});
+
+exports.updateTask = catchAsync(async (req, res) => {
+  const { id } = req.params;
+  const result = await updateTaskService(id, req.body);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Task Update Successfully',
+    data: result,
+  });
+});
+
+exports.deleteTask = catchAsync(async (req, res) => {
+  const { id } = req.params;
+  const result = await deleteTaskService(id);
+
+  if (!result.deletedCount) {
+    return res.status(400).json({
       status: 'fail',
-      message: "Couldn't not get task by id",
-      error: error.message,
+      error: "Could't delete the task",
     });
   }
-};
 
-exports.updateTask = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const result = await updateTaskService(id, req.body);
-    res.status(200).json({
-      status: 'Success',
-      message: 'Task Update Successfully',
-      data: result,
-    });
-  } catch (error) {
-    res.status(400).json({
-      status: 'Fail',
-      message: "Task couldn't Update Successfully",
-      error: error.message,
-    });
-    console.log(error, 'error');
+  sendResponse(res, {
+    statusCode: httpStatus.NO_CONTENT,
+    success: true,
+    message: 'Task Delete Successfully',
+    data: result,
+  });
+});
+
+
+exports.bulkDeleteTask = catchAsync(async (req, res) => {
+
+  const ids = req.body?.ids || [];
+  console.log(ids, 'controller idddddddddddd');
+  
+  // Validate IDs
+  if (!ids.every(id => mongoose.Types.ObjectId.isValid(id))) {
+    throw { message: "Invalid IDs provided" };
   }
-};
 
-exports.deleteTask = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const result = await deleteTaskService(id);
+  const result = await bulkDeleteTaskService(ids);
 
-    if (!result.deletedCount) {
-      return res.status(400).json({
-        status: 'fail',
-        error: "Could't delete the task",
-      });
-    }
-    res.status(200).json({
-      status: 'Success',
-      message: 'Task Delete Successfully',
-      data: result,
-    });
-  } catch (error) {
-    res.status(400).json({
-      status: 'Fail',
-      message: "Task couldn't Delete Successfully",
-      error: error.message,
-    });
-    console.log(error, 'error');
-  }
-};
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'All Task Delete Successfully ',
+    data: result,
+  });
+});

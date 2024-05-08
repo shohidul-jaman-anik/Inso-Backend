@@ -1,8 +1,12 @@
 const express = require('express');
 const router = express.Router();
 const taskController = require('./task.controller');
+const { validateRequest } = require('../../middlewares/validateRequest/validateRequest');
+const taskValidationSchema = require('./task.validation');
 
 router.route('/alltask/:userId').get(taskController.getAllTask);
+
+router.route('/bulk-delete').delete(taskController.bulkDeleteTask)
 
 router
   .route('/:id')
@@ -10,7 +14,7 @@ router
   .patch(taskController.updateTask)
   .delete(taskController.deleteTask);
 
-router.route('/').post(taskController.addTask);
+router.route('/').post(validateRequest(taskValidationSchema) ,taskController.addTask);
 
 
 module.exports = router;

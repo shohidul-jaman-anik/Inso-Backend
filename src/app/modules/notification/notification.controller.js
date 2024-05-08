@@ -53,6 +53,7 @@ module.exports.sendNotification = catchAsync(async (req, res) => {
     });
 
 });
+
 // Controller for getting notifications
 module.exports.getNotification = catchAsync(async (req, res) => {
 

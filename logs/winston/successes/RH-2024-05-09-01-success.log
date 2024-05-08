@@ -1,0 +1,54 @@
+{
+  message: 'Database connection successfully',
+  level: 'info',
+  label: 'Rental Home',
+  timestamp: '2024-05-08T19:02:35.225Z'
+}
+{
+  message: 'Database connection successfully',
+  level: 'info',
+  label: 'Rental Home',
+  timestamp: '2024-05-08T19:03:11.612Z'
+}
+{
+  message: 'Database connection successfully',
+  level: 'info',
+  label: 'Rental Home',
+  timestamp: '2024-05-08T19:03:30.418Z'
+}
+{
+  message: 'Database connection successfully',
+  level: 'info',
+  label: 'Rental Home',
+  timestamp: '2024-05-08T19:03:44.490Z'
+}
+{
+  message: 'Database connection successfully',
+  level: 'info',
+  label: 'Rental Home',
+  timestamp: '2024-05-08T19:05:40.793Z'
+}
+{
+  message: 'Database connection successfully',
+  level: 'info',
+  label: 'Rental Home',
+  timestamp: '2024-05-08T19:06:02.706Z'
+}
+{
+  message: 'Database connection successfully',
+  level: 'info',
+  label: 'Rental Home',
+  timestamp: '2024-05-08T19:06:22.467Z'
+}
+{
+  message: 'Database connection successfully',
+  level: 'info',
+  label: 'Rental Home',
+  timestamp: '2024-05-08T19:07:20.205Z'
+}
+{
+  message: 'Database connection successfully',
+  level: 'info',
+  label: 'Rental Home',
+  timestamp: '2024-05-08T19:07:50.489Z'
+}
