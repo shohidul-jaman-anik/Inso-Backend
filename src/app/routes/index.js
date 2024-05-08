@@ -10,6 +10,7 @@ const paymentRoute = require('../../app/modules/payment/payment.route');
 const taskRoute = require('../../app/modules/task/task.route');
 const chatRoute = require('../../app/modules/chat/chat.route');
 const messageRoute = require('../../app/modules/message/message.route');
+const notificationRoute = require('../../app/modules/notification/notification.route');
 
 
 const moduleRoutes = [
@@ -28,6 +29,10 @@ const moduleRoutes = [
   {
     path: '/payment',
     route: paymentRoute,
+  },
+  {
+    path: '/notification',
+    route: notificationRoute,
   },
   {
     path: '/task',

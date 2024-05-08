@@ -113,92 +113,26 @@ const register = async (req, res, next) => {
         console.log(token, 'tokennnnnnnn');
         await user.save({ validateBeforeSave: false });
 
-        const mailData = {
-          to: email,
-          subject: 'Verify your Account',
-          text: `<div style="font-family: 'Arial', sans-serif; padding: 20px; background-color: #f4f4f4;">
-              <div style="max-width: 1050px;  background-color: #ffffff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
-                <h2 style="color: #333333;">Email Verification</h2>
-                <p style="color: #666666; font-size: 18px;">Dear user,</p>
-                <p style="color: #666666; font-size: 18px;">Thank you for signing up on Rental Home! To complete your registration, please click the link below to verify your email address:</p>
+        // const mailData = {
+        //   to: email,
+        //   subject: 'Verify your Account',
+        //   text: `<div style="font-family: 'Arial', sans-serif; padding: 20px; background-color: #f4f4f4;">
+        //       <div style="max-width: 1050px;  background-color: #ffffff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+        //         <h2 style="color: #333333;">Email Verification</h2>
+        //         <p style="color: #666666; font-size: 18px;">Dear user,</p>
+        //         <p style="color: #666666; font-size: 18px;">Thank you for signing up on Inso Ai! To complete your registration, please click the link below to verify your email address:</p>
                 
-                <button  style="margin-bottom: 20px; background-color: #242C36; color: #FFFFFF; border: none; display: inline-block; border-radius: 8px; transition: background-color 0.3s; padding: 8px 15px; cursor: pointer;  text-align: center; ">
-                <a href="${config.confirm_reg_email}/${token}" style="text-decoration: none; color: #FFFFFF; font-size: 18px;">Verify Email</a>
-                </button>
+        //         <button  style="margin-bottom: 20px; background-color: #242C36; color: #FFFFFF; border: none; display: inline-block; border-radius: 8px; transition: background-color 0.3s; padding: 8px 15px; cursor: pointer;  text-align: center; ">
+        //         <a href="${config.confirm_reg_email}/${token}" style="text-decoration: none; color: #FFFFFF; font-size: 18px;">Verify Email</a>
+        //         </button>
 
-                <p style="color: #666666; font-size: 18px;">If you didn't sign up for our service, you can ignore this email.</p>
-              </div>
-              <p style="color: #999999; margin-top: 20px;">This email was sent by Rental Home.</p>
-            </div>`,
-        };
+        //         <p style="color: #666666; font-size: 18px;">If you didn't sign up for our service, you can ignore this email.</p>
+        //       </div>
+        //       <p style="color: #999999; margin-top: 20px;">This email was sent by Inso Ai.</p>
+        //     </div>`,
+        // };
 
-        await sendMailForRegisterWithGmail(mailData);
-
-        return res.status(201).json({
-          status: 'Success',
-          message: 'Registration successful. Please verify your email.',
-        });
-      } catch (error) {
-        return res.status(500).json({
-          status: 'Fail',
-          message: "Couldn't register Successfully",
-          error: error.message,
-        });
-      }
-    }
-  } catch (error) {
-    return res.status(500).send(error);
-  }
-};
-
-const sellerRegistration = async (req, res, next) => {
-  try {
-    const { username, password, email, profile, gender, mobile } = req.body;
-
-    const existingEmail = await UserModel.findOne({ email });
-    if (existingEmail) {
-      return res.status(400).send({ error: 'Please use a unique email' });
-    }
-
-    if (password) {
-      const hashedPassword = await bcrypt.hash(password, 10);
-
-      const user = await UserModel.create({
-        username,
-        email,
-        seller: false,
-        password: hashedPassword,
-        profile: profile || '',
-        gender,
-        mobile,
-      });
-      try {
-        const token = user.generateConfirmationToken();
-        await user.save({ validateBeforeSave: false });
-
-        const mailData = {
-          to: email,
-          subject: 'Verify your Account',
-          text: `<div style="font-family: 'Arial', sans-serif; padding: 20px; background-color: #f4f4f4;">
-              <div style="max-width: 600px;  background-color: #ffffff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
-                <h2 style="color: #333333;">Email Verification</h2>
-                <p style="color: #666666;">Dear user,</p>
-                <p style="color: #666666;">Thank you for signing up on commerce! To complete your registration, please click the link below to verify your email address:</p>
-                
-                <p style="color: #666666; margin-bottom: 20px;">
-                   <a 
-                     href="${config.confirm_reg_email}/${token}" 
-                     style="color: #007BFF; text-decoration: none;">Verify Email Address
-                   </a>
-                </p>
-
-                <p style="color: #666666;">If you didn't sign up for our service, you can ignore this email.</p>
-              </div>
-              <p style="color: #999999; margin-top: 20px;">This email was sent by Commerce.</p>
-            </div>`,
-        };
-
-        await sendMailWithGmail(mailData);
+        // await sendMailForRegisterWithGmail(mailData);
 
         return res.status(201).json({
           status: 'Success',
@@ -450,7 +384,6 @@ module.exports.authController = {
   verifyAdmin,
   verifySeller,
   register,
-  sellerRegistration,
   login,
   confirmEmail,
   getUser,

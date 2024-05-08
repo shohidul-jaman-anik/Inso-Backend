@@ -1,0 +1,20 @@
+{
+    "keep": {
+        "days": true,
+        "amount": 14
+    },
+    "auditLog": "C:\\Fiverr\\Inso Ai\\Inso Backend\\logs\\winston\\successes\\.d5ab457645b30f65e951e1e77253052e29d8e681-audit.json",
+    "files": [
+        {
+            "date": 1715175637440,
+            "name": "C:\\Fiverr\\Inso Ai\\Inso Backend\\logs\\winston\\successes\\RH-2024-05-08-19-success.log",
+            "hash": "3e1b8b085b6df26d86c5d0583fdd1f546cd81bb661d8f10de8c0806b480a5b05"
+        },
+        {
+            "date": 1715176933963,
+            "name": "C:\\Fiverr\\Inso Ai\\Inso Backend\\logs\\winston\\successes\\RH-2024-05-08-20-success.log",
+            "hash": "95412051554cce5c8d573ae19d69695bec67de557365dfb03c3ede2d97a8160e"
+        }
+    ],
+    "hashType": "sha256"
+}

@@ -1,0 +1,6 @@
+{
+  message: 'Database connection successfully',
+  level: 'info',
+  label: 'Rental Home',
+  timestamp: '2024-05-08T14:02:14.706Z'
+}

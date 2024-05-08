@@ -1,0 +1,12 @@
+{
+  errno: undefined,
+  code: 'ENOTFOUND',
+  syscall: 'querySrv',
+  hostname: '_mongodb._tcp.cluster0.nj8d8lv.mongodb.net',
+  level: 'error',
+  message: 'Error connecting to the database: querySrv ENOTFOUND _mongodb._tcp.cluster0.nj8d8lv.mongodb.net',
+  stack: 'Error: querySrv ENOTFOUND _mongodb._tcp.cluster0.nj8d8lv.mongodb.net\n' +
+    '    at QueryReqWrap.onresolve [as oncomplete] (node:internal/dns/promises:251:17)',
+  label: 'Rental Home',
+  timestamp: '2024-05-08T13:40:37.523Z'
+}
