@@ -22,7 +22,7 @@ module.exports.addTask = catchAsync(async (req, res) => {
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
     success: true,
-    message: 'Add Task Successfully',
+    message: 'Add Note Successfully',
     data: result,
   });
 });
@@ -35,7 +35,7 @@ module.exports.getAllTask = catchAsync(async (req, res) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'Successfully Get all task ',
+    message: 'Successfully Get all notes',
     data: result,
   });
 });
@@ -45,15 +45,11 @@ module.exports.getTaskById = catchAsync(async (req, res) => {
   console.log(id, 'taskk idddd');
 
   const result = await getTaskServiceById(id);
-  res.status(200).json({
-    status: 'Success',
-    message: 'Get task by id successfully',
-    data: result,
-  });
+
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'Add Tenent Contract By Id Successfully',
+    message: 'Get note by id successfully',
     data: result,
   });
 });
@@ -65,7 +61,7 @@ exports.updateTask = catchAsync(async (req, res) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'Task Update Successfully',
+    message: 'Note Update Successfully',
     data: result,
   });
 });
@@ -77,7 +73,7 @@ exports.deleteTask = catchAsync(async (req, res) => {
   if (!result.deletedCount) {
     return res.status(400).json({
       status: 'fail',
-      error: "Could't delete the task",
+      error: "Could't delete the note",
     });
   }
 

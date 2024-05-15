@@ -35,7 +35,7 @@ const moduleRoutes = [
     route: notificationRoute,
   },
   {
-    path: '/task',
+    path: '/note',
     route: taskRoute,
   },
   {
