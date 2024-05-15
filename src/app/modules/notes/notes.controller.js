@@ -6,7 +6,7 @@ const {
   deleteTaskService,
   getAllTaskServiceById,
   bulkDeleteTaskService,
-} = require('./task.service');
+} = require('./notes.service');
 // const { catchAsync } = require('../../../shared/catchAsync');
 // const { sendResponse } = require('../../../shared/sendResponse');
 const { default: mongoose } = require('mongoose');

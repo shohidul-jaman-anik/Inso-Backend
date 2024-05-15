@@ -1,5 +1,5 @@
 const UserModel = require('../auth/auth.model');
-const Task = require('./task.model');
+const Task = require('./notes.model');
 
 module.exports.addTaskServices = async (userId, data) => {
   const result = await Task.create(data);

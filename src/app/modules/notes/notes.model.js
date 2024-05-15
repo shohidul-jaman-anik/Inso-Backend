@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const taskSchema = new mongoose.Schema({
+const noteSchema = new mongoose.Schema({
   title: {
     type: String,
     // required: true,
@@ -9,11 +9,6 @@ const taskSchema = new mongoose.Schema({
   description: {
     type: String,
     trim: true,
-  },
-  status: {
-    type: String,
-    enum: ['Pending', 'In Progress', 'Completed'],
-    default: 'Pending',
   },
   createdAt: {
     type: Date,
@@ -30,6 +25,6 @@ const taskSchema = new mongoose.Schema({
   },
 });
 
-const Task = mongoose.model('Task', taskSchema);
+const Notes = mongoose.model('Notes', noteSchema);
 
-module.exports = Task;
+module.exports = Notes;

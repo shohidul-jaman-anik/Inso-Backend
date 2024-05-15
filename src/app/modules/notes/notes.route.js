@@ -1,8 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const taskController = require('./task.controller');
+const taskController = require('./notes.controller');
 const { validateRequest } = require('../../middlewares/validateRequest/validateRequest');
-const taskValidationSchema = require('./task.validation');
+const taskValidationSchema = require('./notes.validation');
 
 router.route('/alltask/:userId').get(taskController.getAllTask);
 
