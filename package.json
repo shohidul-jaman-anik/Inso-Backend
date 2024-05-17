@@ -29,6 +29,7 @@
     "http": "^0.0.1-security",
     "http-status": "^1.7.4",
     "jsonwebtoken": "^9.0.2",
+    "livekit-server-sdk": "^2.3.0",
     "mailgen": "^2.0.28",
     "mongoose": "^8.1.0",
     "morgan": "^1.10.0",

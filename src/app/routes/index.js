@@ -11,6 +11,7 @@ const taskRoute = require('../modules/notes/notes.route');
 const chatRoute = require('../../app/modules/chat/chat.route');
 const messageRoute = require('../../app/modules/message/message.route');
 const notificationRoute = require('../../app/modules/notification/notification.route');
+const streamingRoute = require('../../app/modules/streaming/streaming.route');
 
 
 const moduleRoutes = [
@@ -45,6 +46,10 @@ const moduleRoutes = [
   {
     path: '/message',
     route: messageRoute,
+  },
+  {
+    path: '/streaming',
+    route: streamingRoute,
   },
 ];
 

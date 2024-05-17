@@ -5,15 +5,16 @@ const { handleCastError } = require("../../../errors/handleCastError");
 const { handleValidationError } = require("../../../errors/handleValidationError");
 const { handleZodError } = require("../../../errors/handleZodError");
 const config = require('../../../../config');
+const { errorlogger } = require('../../../shared/logger');
 
 
 
 const globalErrorHandler = (error, req, res, next) => {
-    // if (config.env === 'development') {
-    //     console.log('🟢 globalErrorHandler ~', error);
-    // } else {
-    //     errorlogger.error('🔴 globalErrorHandler ~', error);
-    // }
+    if (config.env === 'development') {
+        console.log('🟢 globalErrorHandler ~', error);
+    } else {
+        errorlogger.error('🔴 globalErrorHandler ~', error);
+    }
 
     let statusCode = 500;
     let message = 'Something went wrong!';
