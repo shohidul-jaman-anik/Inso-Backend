@@ -5,6 +5,19 @@ const { catchAsync } = require('../../../shared/catchAsync');
 const { livekit_secret_key, livekit_api_key } = require('../../../../config');
 
 
+const generateRandomParticipantName = (length) => {
+    const alphabets = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    let result = '';
+    for (let i = 0; i < length; i++) {
+        const randomIndex = Math.floor(Math.random() * alphabets.length);
+        result += alphabets[randomIndex];
+    }
+    return result;
+}
+
+
+const participantName = generateRandomParticipantName(8);
+
 module.exports.authStreamingController = catchAsync(async (req, res) => {
     const { AccessToken } = await import('livekit-server-sdk');
     // if this room doesn't exist, it'll be automatically created when the first client joins
@@ -12,18 +25,10 @@ module.exports.authStreamingController = catchAsync(async (req, res) => {
     // identifier to be used for participant.
     // it's available as LocalParticipant.identity with livekit-client SDK
 
-    // const digits = '0123456789';
-    // let participants = '';
-    // for (let i = 0; i < 15; i++) {
-    //     const randomIndex = Math.floor(Math.random() * digits.length);
-    //     participants += digits[randomIndex];
-    // }
 
-    // const participantName = participants;
-    // console.log(participantName, 'participantName')
-
+    console.log(participantName, 'participantName participantName')
     const at = new AccessToken(livekit_api_key, livekit_secret_key, {
-        identity: 'helloeoosfosos',
+        identity: participantName,
         // token to expire after 10 minutes
         ttl: '60m',
     });
