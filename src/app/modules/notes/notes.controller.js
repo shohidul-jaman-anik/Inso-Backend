@@ -13,12 +13,15 @@ const { default: mongoose } = require('mongoose');
 const { sendResponse } = require('../../../shared/sendResponse');
 const { catchAsync } = require('../../../shared/catchAsync');
 
+
+
+
 module.exports.addTask = catchAsync(async (req, res) => {
   // console.log(req.body, "blog dataaaa");
   const data = req.body;
   const userId = req.body.userId;
   const result = await addTaskServices(userId, data);
-  
+
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
     success: true,
@@ -31,7 +34,7 @@ module.exports.getAllTask = catchAsync(async (req, res) => {
   const userId = req.params.userId;
   console.log(userId, 'all taskk userId');
   const result = await getAllTaskServiceById(userId);
-  
+
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
@@ -90,7 +93,7 @@ exports.bulkDeleteTask = catchAsync(async (req, res) => {
 
   const ids = req.body?.ids || [];
   console.log(ids, 'controller idddddddddddd');
-  
+
   // Validate IDs
   if (!ids.every(id => mongoose.Types.ObjectId.isValid(id))) {
     throw { message: "Invalid IDs provided" };
@@ -106,3 +109,5 @@ exports.bulkDeleteTask = catchAsync(async (req, res) => {
     data: result,
   });
 });
+
+

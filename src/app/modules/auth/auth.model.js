@@ -4,9 +4,15 @@ const crypto = require('crypto');
 const UserSchema = new mongoose.Schema({
   firstName: {
     type: String,
+    unique: true,
   },
   lastName: {
     type: String,
+    unique: true,
+  },
+  username: {
+    type: String,
+    unique: true,
   },
   email: {
     type: String,
@@ -25,32 +31,12 @@ const UserSchema = new mongoose.Schema({
     },
     default: 'unauthorized',
   },
-  seller: { type: Boolean, default: false },
   mobile: { type: Number },
-  address: { type: String },
-  gender: {
-    type: String,
-    enum: {
-      values: ['Male', 'Female'],
-    },
-  },
   profile: { type: String },
-  task: [
+  notes: [
     {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'Task',
-    },
-  ],
-  wishlist: [
-    {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Product',
-    },
-  ],
-  contract: [
-    {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Contract',
+      ref: 'Notes',
     },
   ],
   confirmationToken: String,

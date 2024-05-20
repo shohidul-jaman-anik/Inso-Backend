@@ -16,6 +16,7 @@
   "dependencies": {
     "@apollo/server": "^4.10.4",
     "autocannon": "^7.15.0",
+    "axios": "^1.6.8",
     "bcrypt": "^5.1.1",
     "colors": "^1.4.0",
     "cors": "^2.8.5",
