@@ -16,7 +16,7 @@ const generateRandomParticipantName = (length) => {
 }
 
 
-const participantName = generateRandomParticipantName(8);
+
 
 module.exports.authStreamingController = catchAsync(async (req, res) => {
     const { AccessToken } = await import('livekit-server-sdk');
@@ -25,6 +25,7 @@ module.exports.authStreamingController = catchAsync(async (req, res) => {
     // identifier to be used for participant.
     // it's available as LocalParticipant.identity with livekit-client SDK
 
+    const participantName = generateRandomParticipantName(8);
 
     console.log(participantName, 'participantName participantName')
     const at = new AccessToken(livekit_api_key, livekit_secret_key, {
