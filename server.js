@@ -6,10 +6,7 @@ const config = require('./config');
 
 // database connection
 mongoose
-  .connect(config.database_local, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-  })
+  .connect(config.database_local)
   .then(() => console.log('Database connection successfully'.red.bold))
   .catch(err => {
     console.log('Error connecting to the database:', err);
