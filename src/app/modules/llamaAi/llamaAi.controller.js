@@ -7,43 +7,6 @@ const { catchAsync } = require('../../../shared/catchAsync');
 
 
 exports.OllamaAiGetResponse = catchAsync(async (req, res) => {
-    // const { prompt } = req.body;  // Expecting a JSON body with a "prompt" field
-    // console.log(prompt,'prompt')
-    // if (!prompt) {
-    //     return sendResponse(res, {
-    //         statusCode: httpStatus.BAD_REQUEST,
-    //         success: false,
-    //         message: 'Prompt is required',
-    //     });
-    // }
-    // const url = 'http://localhost:11434/api/generate';
-    // const data = {
-    //     model: "llama3",
-    //     prompt,
-    //     stream: false
-    // };
-
-
-    // const response = await axios.post(url, data, {
-    //     headers: {
-    //         'Content-Type': 'application/json'
-    //     }
-    // });
-
-    // if (response.status === 200) {
-    //     console.log('Response:', response.data);
-    // } else {
-    //     console.error('Error:', response.status, response.statusText);
-    // }
-
-
-    // sendResponse(res, {
-    //     statusCode: httpStatus.OK,
-    //     success: true,
-    //     message: 'Send response successfully',
-    //     data: response,
-    // });
-
 
     const query = req.body.prompt;
 
@@ -70,12 +33,19 @@ exports.OllamaAiGetResponse = catchAsync(async (req, res) => {
 
         if (response.status === 200) {
             console.log('Response:', response.data);
+
+            const responseData = {
+                response: response?.data?.response,
+                done: response?.data?.done,
+                total_duration: response?.data?.total_duration,
+                created_at: response?.data?.created_at
+            };
             sendResponse(res, {
                 statusCode: httpStatus.OK,
                 success: true,
                 message: 'Send response successfully',
                 // data: response.data,
-                data: response.data
+                data: responseData
             });
         } else {
             console.error('Error:', response.status, response.statusText);
