@@ -12,7 +12,7 @@ const chatRoute = require('../../app/modules/chat/chat.route');
 const messageRoute = require('../../app/modules/message/message.route');
 const notificationRoute = require('../../app/modules/notification/notification.route');
 const streamingRoute = require('../../app/modules/streaming/streaming.route');
-const ollamaAiRoute = require('../../app/modules/ollamaAi/ollama.route');
+const llamaAiRoute = require('../modules/llamaAi/llamaAi.route');
 
 
 const moduleRoutes = [
@@ -53,8 +53,8 @@ const moduleRoutes = [
     route: streamingRoute,
   },
   {
-    path: '/ollama',
-    route: ollamaAiRoute,
+    path: '/ason-ai',
+    route: llamaAiRoute,
   },
 ];
 
