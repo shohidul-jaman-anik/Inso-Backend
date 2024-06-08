@@ -2,18 +2,6 @@ const mongoose = require('mongoose');
 const crypto = require('crypto');
 
 const UserSchema = new mongoose.Schema({
-  firstName: {
-    type: String,
-    unique: true,
-  },
-  lastName: {
-    type: String,
-    unique: true,
-  },
-  username: {
-    type: String,
-    unique: true,
-  },
   email: {
     type: String,
     required: [true, 'Please provide a unique email'],
@@ -31,7 +19,6 @@ const UserSchema = new mongoose.Schema({
     },
     default: 'unauthorized',
   },
-  mobile: { type: Number },
   profile: { type: String },
   notes: [
     {

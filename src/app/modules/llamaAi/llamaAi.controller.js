@@ -32,7 +32,7 @@ exports.OllamaAiGetResponse = catchAsync(async (req, res) => {
         });
 
         if (response.status === 200) {
-            console.log('Response:', response.data);
+            // console.log('Response:', response.data);
 
             const responseData = {
                 response: response?.data?.response,
