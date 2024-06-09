@@ -43,6 +43,17 @@ UserSchema.methods.generateConfirmationToken = function () {
   return token;
 };
 
+// Pre-save hook to validate password and confirmPassword
+UserSchema.pre('save', function (next) {
+  if (this.isModified('password') || this.isNew) {
+    if (this.password !== this._confirmPassword) {
+      return next(new Error('Passwords do not match'));
+    }
+  }
+  next();
+});
+
+
 const UserModel = mongoose.model('User', UserSchema);
 
 module.exports = UserModel;
