@@ -13,6 +13,7 @@ const messageRoute = require('../../app/modules/message/message.route');
 const notificationRoute = require('../../app/modules/notification/notification.route');
 const streamingRoute = require('../../app/modules/streaming/streaming.route');
 const llamaAiRoute = require('../modules/llamaAi/llamaAi.route');
+const suggestionAndReportRoute = require('../modules/suggestionsAndReport/suggestionsAndReport.route');
 
 
 const moduleRoutes = [
@@ -55,6 +56,10 @@ const moduleRoutes = [
   {
     path: '/ason-ai',
     route: llamaAiRoute,
+  },
+  {
+    path: '/suggestion-and-report',
+    route: suggestionAndReportRoute,
   },
 ];
 
