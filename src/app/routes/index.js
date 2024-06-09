@@ -14,6 +14,7 @@ const notificationRoute = require('../../app/modules/notification/notification.r
 const streamingRoute = require('../../app/modules/streaming/streaming.route');
 const llamaAiRoute = require('../modules/llamaAi/llamaAi.route');
 const suggestionAndReportRoute = require('../modules/suggestionsAndReport/suggestionsAndReport.route');
+const contactRoute = require('../modules/contact/contact.route');
 
 
 const moduleRoutes = [
@@ -60,6 +61,10 @@ const moduleRoutes = [
   {
     path: '/suggestion-and-report',
     route: suggestionAndReportRoute,
+  },
+  {
+    path: '/contact',
+    route: contactRoute,
   },
 ];
 
