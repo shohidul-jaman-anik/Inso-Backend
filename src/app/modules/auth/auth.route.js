@@ -2,11 +2,13 @@ const express = require("express")
 const { authController } = require("./auth.controller")
 const router = express.Router()
 const limiter = require('../../middlewares/rateLimit/authLimiter')
+const UserValidationSchema = require("./auth.validation")
+const { validateRequest } = require("../../middlewares/validateRequest/validateRequest")
 
 
-const { Auth } = require("../../middlewares/auth/auth")
 
-router.route('/register').post(limiter.authLimiter, authController.register)// Register user
+// router.route('/register').post(authController.register)// Register user
+router.route('/register').post(limiter.authLimiter, validateRequest(UserValidationSchema) , authController.register)// Register user
 router.route('/register/confirmation/:token').get(authController.confirmEmail)// verify mail
 
 

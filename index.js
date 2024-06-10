@@ -14,6 +14,19 @@ const toobusy = require('toobusy-js');
 const globalErrorHandler = require('./src/app/middlewares/globalErrorHandler/globalErrorHandler');
 const { logger } = require('./src/shared/logger');
 
+
+
+
+const corsConfig = {
+  origin: [' https://www.insoai.com/', 'http://localhost:3000', 'http://174.136.129.139'],
+  credentials: true,
+  methods: ["GET", "POST", "DELETE", "PUT", "PATCH"],
+}
+app.use(cors(corsConfig))
+app.options('*', cors(corsConfig))
+
+
+
 // Middleware
 app.use(cors());
 app.use(express.json());

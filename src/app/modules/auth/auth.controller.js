@@ -10,6 +10,7 @@ const {
   sendMailForRegisterWithGmail,
 } = require('../../middlewares/sendEmail/verifyRegisterEmail');
 const config = require('../../../../config');
+const httpStatus = require('http-status');
 // const { sendMailWithGmail } = require("../../middlewares/sendEmail/verifyRegisterEmail");
 
 const verifyUser = async (req, res, next) => {
@@ -84,33 +85,29 @@ const verifySeller = async (req, res, next) => {
   });
 };
 
+
 const register = async (req, res, next) => {
   try {
-    const { firstName, lastName, password, email, profile, gender, mobile } =
+    const { password, email, profile } =
       req.body;
     // const data = req.body;
 
     // console.log(data, 'register dataaa');
     const existingEmail = await UserModel.findOne({ email });
     if (existingEmail) {
-      return res.status(400).send({ error: 'Please use a unique email' });
+      return res.status(httpStatus.CONFLICT).send({ error: 'Email already exists!' });
     }
 
     if (password) {
       const hashedPassword = await bcrypt.hash(password, 10);
 
       const user = await UserModel.create({
-        firstName,
-        lastName,
         email,
         password: hashedPassword,
         profile: profile || '',
-        gender: gender || '',
-        mobile: mobile || '',
       });
       try {
         const token = user.generateConfirmationToken();
-        console.log(token, 'tokennnnnnnn');
         await user.save({ validateBeforeSave: false });
 
         // const mailData = {
@@ -121,7 +118,7 @@ const register = async (req, res, next) => {
         //         <h2 style="color: #333333;">Email Verification</h2>
         //         <p style="color: #666666; font-size: 18px;">Dear user,</p>
         //         <p style="color: #666666; font-size: 18px;">Thank you for signing up on Inso Ai! To complete your registration, please click the link below to verify your email address:</p>
-                
+
         //         <button  style="margin-bottom: 20px; background-color: #242C36; color: #FFFFFF; border: none; display: inline-block; border-radius: 8px; transition: background-color 0.3s; padding: 8px 15px; cursor: pointer;  text-align: center; ">
         //         <a href="${config.confirm_reg_email}/${token}" style="text-decoration: none; color: #FFFFFF; font-size: 18px;">Verify Email</a>
         //         </button>
@@ -135,7 +132,7 @@ const register = async (req, res, next) => {
         // await sendMailForRegisterWithGmail(mailData);
 
         return res.status(201).json({
-          status: 'Success',
+          status: httpStatus.CREATED,
           message: 'Registration successful. Please verify your email.',
         });
       } catch (error) {
