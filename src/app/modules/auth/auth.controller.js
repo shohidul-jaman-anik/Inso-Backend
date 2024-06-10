@@ -104,7 +104,7 @@ const register = async (req, res, next) => {
       const user = await UserModel.create({
         email,
         password: hashedPassword,
-        profile: profile || '',
+        profile: profile || 'https://rental-home.nyc3.cdn.digitaloceanspaces.com/INSO-AI/Profile/profile.jpg',
       });
       try {
         const token = user.generateConfirmationToken();
