@@ -17,25 +17,24 @@ const { logger } = require('./src/shared/logger');
 
 
 
+// Detailed CORS configuration
 const corsConfig = {
-  origin: [' https://www.insoai.com', 'http://localhost:3000', 'http://174.136.129.139'],
+  origin: [
+    'https://www.insoai.com',
+    'http://localhost:3000',
+    'http://174.136.129.139',
+    'http://174.136.129.139/api/v1'
+  ],
   credentials: true,
   methods: ["GET", "POST", "DELETE", "PUT", "PATCH"],
-}
+  allowedHeaders: ["Origin", "X-Requested-With", "Content-Type", "Accept", "Authorization"],
+  preflightContinue: false,
+  optionsSuccessStatus: 204
+};
 app.use(cors(corsConfig))
 app.options('*', cors(corsConfig))
 
-// Manually add CORS headers
-app.use((req, res, next) => {
-  res.header("Access-Control-Allow-Origin", req.headers.origin); // Allow the origin of the request
-  res.header("Access-Control-Allow-Methods", "GET,HEAD,OPTIONS,POST,PUT,PATCH,DELETE");
-  res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept, Authorization");
-  res.header("Access-Control-Allow-Credentials", "true");
-  if (req.method === 'OPTIONS') {
-    return res.sendStatus(204);
-  }
-  next();
-});
+
 
 
 // Middleware
