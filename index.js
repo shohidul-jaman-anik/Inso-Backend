@@ -18,7 +18,7 @@ const { logger } = require('./src/shared/logger');
 
 
 const corsConfig = {
-  origin: [' https://www.insoai.com/', 'http://localhost:3000', 'http://174.136.129.139'],
+  origin: [' https://www.insoai.com', 'http://localhost:3000', 'http://174.136.129.139'],
   credentials: true,
   methods: ["GET", "POST", "DELETE", "PUT", "PATCH"],
 }
