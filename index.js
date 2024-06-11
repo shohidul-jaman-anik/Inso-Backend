@@ -13,7 +13,9 @@ const helmet = require("helmet");
 const toobusy = require('toobusy-js');
 const globalErrorHandler = require('./src/app/middlewares/globalErrorHandler/globalErrorHandler');
 const { logger } = require('./src/shared/logger');
-
+const https = require('https')
+const path = require('path')
+const fs = require('fs')
 
 
 
@@ -100,6 +102,7 @@ app.use(function (req, res, next) {
 });
 
 
+
 mongoose
   .connect(config.database_local)
   .then(() => logger.info('Database connection successfully'))
@@ -122,6 +125,20 @@ app.listen(port, () => {
 app.get('/', (req, res) => {
   res.send('Inso Ai is working! YaY!');
 });
+
+
+
+
+const sslServer = https.createServer({
+  key: fs.readFileSync(path.join(__dirname,'cert','key.pem')),
+  cert: fs.readFileSync(path.join(__dirname,'cert','cert.pem'))
+}, app)
+
+
+sslServer.listen(3443, () => {
+  console.log("Secure Server 🚀🗝️ on port 3443")
+})
+
 
 // Handle Not Found
 app.use((req, res) => {
