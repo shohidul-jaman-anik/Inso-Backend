@@ -14,7 +14,7 @@ router
   .patch(taskController.updateTask)
   .delete(taskController.deleteTask);
 
-// router.route('/').post(validateRequest(taskValidationSchema) ,taskController.addTask);
+router.route('/').post(validateRequest(taskValidationSchema) ,taskController.addTask);
 
 
 module.exports = router;
