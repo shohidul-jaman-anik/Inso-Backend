@@ -13,7 +13,7 @@ const config = require('../../../../config');
 const httpStatus = require('http-status');
 // const { sendMailWithGmail } = require("../../middlewares/sendEmail/verifyRegisterEmail");
 
-const verifyUser = async (req, res, next) => {
+const ProtectCommonRoute = async (req, res, next) => {
   const authHeader = req.headers.authorization;
   console.log(authHeader, 'authHeader manageSeller');
   if (!authHeader) {
@@ -28,9 +28,9 @@ const verifyUser = async (req, res, next) => {
     // Check the user's role in the decoded JWT payload
     const userRole = decoded.role;
 
-    if (userRole === 'seller') {
+    if (userRole === 'user' ||  userRole === 'admin') {
       req.decoded = decoded;
-      next(); // User with 'seller' role is allowed
+      next(); // User with 'buyer' role is allowed
     } else {
       return res.status(403).send({ message: 'Forbidden access' });
     }
@@ -55,30 +55,6 @@ const verifyAdmin = async (req, res, next) => {
     if (userRole === 'admin') {
       req.decoded = decoded;
       next(); // User with 'admin' role is allowed
-    } else {
-      return res.status(403).send({ message: 'Forbidden access' });
-    }
-  });
-};
-
-const verifySeller = async (req, res, next) => {
-  const authHeader = req.headers.authorization;
-  if (!authHeader) {
-    return res.status(401).send({ message: 'Unauthorized access' });
-  }
-
-  const token = authHeader.split(' ')[1];
-  jwt.verify(token, config.jwt_secret, function (err, decoded) {
-    if (err) {
-      return res.status(403).send({ message: 'Forbidden access' });
-    }
-
-    // Check the user's role in the decoded JWT payload
-    const userRole = decoded.role;
-
-    if (userRole === 'seller') {
-      req.decoded = decoded;
-      next(); // User with 'seller' role is allowed
     } else {
       return res.status(403).send({ message: 'Forbidden access' });
     }
@@ -377,9 +353,8 @@ const resetPassword = async (req, res) => {
 };
 
 module.exports.authController = {
-  verifyUser,
+  ProtectCommonRoute,
   verifyAdmin,
-  verifySeller,
   register,
   login,
   confirmEmail,
