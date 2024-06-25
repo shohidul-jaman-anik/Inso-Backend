@@ -5,7 +5,10 @@ const { authController } = require('../auth/auth.controller');
 
 
 
+router.route('/delete-single-response').delete(ollamaController.deleteOneAiResponse)
+
 router.route('/get-response').post(authController.ProtectCommonRoute, ollamaController.OllamaAiGetResponse)
+router.route('/get-response-from-db').get( ollamaController.OllamaAiGetResponseFromDb)
 
 
 module.exports = router;

@@ -1,7 +1,7 @@
 const httpStatus = require('http-status');
 const { sendResponse } = require('../../../shared/sendResponse');
 const { catchAsync } = require('../../../shared/catchAsync');
-const { OllamaAiGetResponseService } = require('./llamaAi.service');
+const { OllamaAiGetResponseService, OllamaAiGetResponseFromDbService, deleteOneAiResponseService } = require('./llamaAi.service');
 
 
 exports.OllamaAiGetResponse = catchAsync(async (req, res) => {
@@ -16,7 +16,7 @@ exports.OllamaAiGetResponse = catchAsync(async (req, res) => {
         });
     }
 
-   
+
 
     const responseData = await OllamaAiGetResponseService(req.body);
 
@@ -30,4 +30,37 @@ exports.OllamaAiGetResponse = catchAsync(async (req, res) => {
 
 });
 
+exports.OllamaAiGetResponseFromDb = catchAsync(async (req, res) => {
 
+    const userId = req.body?.userId;
+
+    const responseData = await OllamaAiGetResponseFromDbService(userId);
+
+    sendResponse(res, {
+        statusCode: httpStatus.OK,
+        success: true,
+        message: 'Get Response successfully',
+        data: responseData
+    });
+
+});
+
+
+exports.deleteOneAiResponse = catchAsync(async (req, res) => {
+
+    const result = await deleteOneAiResponseService(req.body);
+    console.log(result, 'resultttt')
+    if (!result.success) {
+        return res.status(httpStatus.INTERNAL_SERVER_ERROR).json({
+            status: 'fail',
+            error: result.message,
+        });
+    }
+
+    sendResponse(res, {
+        statusCode: httpStatus.NO_CONTENT,
+        success: true,
+        message: result?.message,
+        data: result.message,
+    });
+});

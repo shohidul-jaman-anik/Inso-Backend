@@ -3,6 +3,7 @@ const { sendResponse } = require("../../../shared/sendResponse");
 const axios = require('axios');
 const UserModel = require("../auth/auth.model");
 const llamaAi = require("./llamaAi.model");
+const mongoose = require('mongoose');
 
 
 module.exports.OllamaAiGetResponseService = async (data) => {
@@ -30,12 +31,13 @@ module.exports.OllamaAiGetResponseService = async (data) => {
         if (response.status === 200) {
 
             const responseData = {
+                user: userId,
+                question: data?.prompt,
                 response: response?.data?.response,
                 done: response?.data?.done,
                 total_duration: response?.data?.total_duration,
                 load_duration: response?.data?.load_duration,
                 created_at: response?.data?.created_at,
-                user: userId
             };
 
             const dbInsert = await llamaAi.create(responseData)
@@ -46,7 +48,7 @@ module.exports.OllamaAiGetResponseService = async (data) => {
                 { _id: userId },
                 { $push: { llamaAi: dbInsert._id } },
                 { new: true },
-              );
+            );
 
             return responseData;
         }
@@ -61,3 +63,69 @@ module.exports.OllamaAiGetResponseService = async (data) => {
 
 };
 
+
+
+module.exports.OllamaAiGetResponseFromDbService = async userId => {
+    const result = await UserModel.find({ _id: userId }).populate({
+        path: 'llamaAi',
+    });
+    return result;
+};
+
+
+// exports.deleteOneAiResponseService = async data => {
+//     const { userId, aiResponseId } = data;
+//     const result = await llamaAi.deleteOne({ _id: aiResponseId });
+//     console.log(result, 'resultttttt')
+
+//     if({ acknowledged: true, deletedCount: 1 } ){
+//         await UserModel.findByIdAndDelete({ llamaAi: userId });
+//     }
+//     return result;
+// };
+
+exports.deleteOneAiResponseService = async data => {
+    const { userId, aiResponseId } = data;
+
+    const session = await mongoose.startSession();
+    session.startTransaction();
+
+    try {
+        // Delete the AI response
+        const result = await llamaAi.deleteOne({ _id: aiResponseId }).session(session);
+        console.log(result, 'resultttttt');
+
+        // Check if the AI response was successfully deleted
+        if (result.acknowledged && result.deletedCount === 1) {
+            // Remove the AI response reference from the user model
+            const userUpdateResult = await UserModel.updateOne(
+                { _id: userId },
+                { $pull: { llamaAi: aiResponseId } }
+            ).session(session);
+            console.log(userUpdateResult, 'userUpdateResult');
+
+            // Check if the user model was successfully updated
+            if (userUpdateResult.acknowledged && userUpdateResult.modifiedCount === 1) {
+                await session.commitTransaction();
+                session.endSession();
+                return {
+                    success: true,
+                    message: 'AI response and user reference deleted successfully'
+                };
+            } else {
+                throw new Error('Failed to update the user model');
+            }
+        } else {
+            throw new Error('Failed to delete the AI response');
+        }
+    } catch (error) {
+        await session.abortTransaction();
+        session.endSession();
+        console.error('An error occurred:', error);
+        return {
+            success: false,
+            message: 'An internal server error occurred',
+            error: error.message
+        };
+    }
+};
