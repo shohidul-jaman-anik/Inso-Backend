@@ -26,6 +26,12 @@ const UserSchema = new mongoose.Schema({
       ref: 'Notes',
     },
   ],
+  llamaAi: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'llamaAi',
+    },
+  ],
   confirmationToken: String,
   confirmationTokenExpires: Date,
 });

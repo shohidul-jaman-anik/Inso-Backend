@@ -2,6 +2,7 @@ const httpStatus = require("http-status");
 const { sendResponse } = require("../../../shared/sendResponse");
 const axios = require('axios');
 const UserModel = require("../auth/auth.model");
+const llamaAi = require("./llamaAi.model");
 
 
 module.exports.OllamaAiGetResponseService = async (data) => {
@@ -24,18 +25,30 @@ module.exports.OllamaAiGetResponseService = async (data) => {
             }
         });
 
+        console.log(response, 'responseeeeeeeeeeeeee')
+
         if (response.status === 200) {
-            // console.log('Response:', response.data);
 
             const responseData = {
                 response: response?.data?.response,
                 done: response?.data?.done,
                 total_duration: response?.data?.total_duration,
-                created_at: response?.data?.created_at
+                load_duration: response?.data?.load_duration,
+                created_at: response?.data?.created_at,
+                user: userId
             };
 
-            return responseData;
+            const dbInsert = await llamaAi.create(responseData)
+            console.log(dbInsert, 'dbInsert')
 
+
+            await UserModel.findOneAndUpdate(
+                { _id: userId },
+                { $push: { llamaAi: dbInsert._id } },
+                { new: true },
+              );
+
+            return responseData;
         }
 
     } else {
@@ -45,7 +58,6 @@ module.exports.OllamaAiGetResponseService = async (data) => {
             message: 'User Not Found',
         });
     }
-
 
 };
 

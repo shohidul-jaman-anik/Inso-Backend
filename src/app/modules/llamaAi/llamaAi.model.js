@@ -1,14 +1,30 @@
 const mongoose = require('mongoose');
 
 const llamaSchema = new mongoose.Schema({
-    userId: {
+    user: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User', // Assuming you have a User model
-        required: true,
+        // required: true,
     },
-    prompt: {
+    response: {
         type: String,
-        required: true,
+        // required: true,
+    },
+    done: {
+        type: Boolean,
+        // required: true,
+    },
+    total_duration: {
+        type: Number,
+        // required: true,
+    },
+    load_duration: {
+        type: Number,
+        // required: true,
+    },
+    created_at: {
+        type: String,
+        // required: true,
     },
 });
 
