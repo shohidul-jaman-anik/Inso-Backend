@@ -1,7 +1,7 @@
 const httpStatus = require('http-status');
 const { sendResponse } = require('../../../shared/sendResponse');
 const { catchAsync } = require('../../../shared/catchAsync');
-const { OllamaAiGetResponseService, OllamaAiGetResponseFromDbService, deleteOneAiResponseService } = require('./llamaAi.service');
+const { OllamaAiGetResponseService, OllamaAiGetResponseFromDbService, deleteOneAiResponseService, deleteMultipleAiResponsesService } = require('./llamaAi.service');
 
 
 exports.OllamaAiGetResponse = catchAsync(async (req, res) => {
@@ -62,5 +62,25 @@ exports.deleteOneAiResponse = catchAsync(async (req, res) => {
         success: true,
         message: result?.message,
         data: result.message,
+    });
+});
+
+
+exports.deleteMultipleAiResponses = catchAsync(async (req, res) => {
+    const result = await deleteMultipleAiResponsesService(req.body);
+    console.log(result, 'resultttt');
+
+    if (!result.success) {
+        return res.status(httpStatus.INTERNAL_SERVER_ERROR).json({
+            status: 'fail',
+            error: result.message,
+        });
+    }
+
+    sendResponse(res, {
+        statusCode: httpStatus.NO_CONTENT,
+        success: true,
+        message: 'Delete Successfully',
+        data: result,
     });
 });

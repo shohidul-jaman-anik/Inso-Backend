@@ -6,6 +6,7 @@ const llamaAi = require("./llamaAi.model");
 const mongoose = require('mongoose');
 
 
+
 module.exports.OllamaAiGetResponseService = async (data) => {
     const url = 'http://localhost:11434/api/generate';
 
@@ -65,6 +66,7 @@ module.exports.OllamaAiGetResponseService = async (data) => {
 
 
 
+
 module.exports.OllamaAiGetResponseFromDbService = async userId => {
     const result = await UserModel.find({ _id: userId }).populate({
         path: 'llamaAi',
@@ -117,6 +119,58 @@ exports.deleteOneAiResponseService = async data => {
             }
         } else {
             throw new Error('Failed to delete the AI response');
+        }
+    } catch (error) {
+        await session.abortTransaction();
+        session.endSession();
+        console.error('An error occurred:', error);
+        return {
+            success: false,
+            message: 'An internal server error occurred',
+            error: error.message
+        };
+    }
+};
+
+
+
+
+exports.deleteMultipleAiResponsesService = async data => {
+    const { userId, aiResponseIds } = data;
+
+    const session = await mongoose.startSession();
+    session.startTransaction();
+
+    try {
+        // Delete the AI responses
+        const deleteResults = await Promise.all(
+            aiResponseIds.map(id => llamaAi.deleteOne({ _id: id }).session(session))
+        );
+        console.log(deleteResults, 'deleteResults');
+
+        // Check if all AI responses were successfully deleted
+        const allDeleted = deleteResults.every(result => result.acknowledged && result.deletedCount === 1);
+        if (allDeleted) {
+            // Remove the AI response references from the user model
+            const userUpdateResult = await UserModel.updateOne(
+                { _id: userId },
+                { $pull: { llamaAi: { $in: aiResponseIds } } }
+            ).session(session);
+            console.log(userUpdateResult, 'userUpdateResult');
+
+            // Check if the user model was successfully updated
+            if (userUpdateResult.acknowledged && userUpdateResult.modifiedCount === 1) {
+                await session.commitTransaction();
+                session.endSession();
+                return {
+                    success: true,
+                    message: 'AI responses and user references deleted successfully'
+                };
+            } else {
+                throw new Error('Failed to update the user model');
+            }
+        } else {
+            throw new Error('Failed to delete one or more AI responses');
         }
     } catch (error) {
         await session.abortTransaction();

@@ -15,7 +15,7 @@ const httpStatus = require('http-status');
 
 const ProtectCommonRoute = async (req, res, next) => {
   const authHeader = req.headers.authorization;
-  console.log(authHeader, 'authHeader manageSeller');
+  // console.log(authHeader, 'authHeaderrrrrrrr');
   if (!authHeader) {
     return res.status(401).send({ message: 'UnAuthorized access' });
   }
