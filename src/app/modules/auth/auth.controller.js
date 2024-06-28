@@ -1,7 +1,7 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const otpGenerator = require('otp-generator');
-const { getAllUsersService } = require('./auth.service');
+const { getAllUsersService, deleteUserAccountService } = require('./auth.service');
 const UserModel = require('./auth.model');
 // const pick = require("../../middlewares/other/pick");
 
@@ -153,7 +153,7 @@ const login = async (req, res, next) => {
         role: user.role,
       },
       config.jwt_secret,
-      { expiresIn: '24h' },
+      { expiresIn: '7d' },
     );
 
     return res.status(200).send({
@@ -255,6 +255,25 @@ const getAllUsers = async (req, res, next) => {
     res.status(400).json({
       status: 'Fail',
       message: "Users couldn't found Successfully",
+      error: error.message,
+    });
+  }
+};
+const deleteUserAccount = async (req, res, next) => {
+  try {
+    const userId = req.params?.id
+
+    const users = await deleteUserAccountService(userId);
+    res.status(200).json({
+      status: 'Success',
+      message: 'Delete Account Successfully',
+      meta: users.meta,
+      data: users.data,
+    });
+  } catch (error) {
+    res.status(400).json({
+      status: 'Fail',
+      message: "Couldn't delete account Successfully",
       error: error.message,
     });
   }
@@ -365,4 +384,5 @@ module.exports.authController = {
   verifyOTP,
   crateResetSession,
   resetPassword,
+  deleteUserAccount
 };

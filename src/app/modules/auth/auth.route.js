@@ -8,7 +8,7 @@ const { validateRequest } = require("../../middlewares/validateRequest/validateR
 
 
 // router.route('/register').post(authController.register)// Register user
-router.route('/register').post(limiter.authLimiter, validateRequest(UserValidationSchema) , authController.register)// Register user
+router.route('/register').post(limiter.authLimiter, validateRequest(UserValidationSchema), authController.register)// Register user
 router.route('/register/confirmation/:token').get(authController.confirmEmail)// verify mail
 
 
@@ -25,6 +25,7 @@ router.route('/createResetSession').get(authController.crateResetSession) // res
 
 
 router.route('/updateUser/:userId').put(authController.updateUser) // is to use update user profile
+router.route('/delete-account/:id').delete(authController.deleteUserAccount) // use to delete account
 router.route('/resetPassworad').put(authController.resetPassword) // use to reset password
 
 

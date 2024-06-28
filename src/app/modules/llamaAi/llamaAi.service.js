@@ -137,7 +137,7 @@ exports.deleteOneAiResponseService = async data => {
 
 exports.deleteMultipleAiResponsesService = async data => {
     const { userId, aiResponseIds } = data;
-
+    console.log(aiResponseIds, 'aiResponseIds')
     const session = await mongoose.startSession();
     session.startTransaction();
 
