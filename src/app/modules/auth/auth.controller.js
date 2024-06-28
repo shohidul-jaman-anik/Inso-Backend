@@ -11,6 +11,7 @@ const {
 } = require('../../middlewares/sendEmail/verifyRegisterEmail');
 const config = require('../../../../config');
 const httpStatus = require('http-status');
+const UserValidationSchema = require('./auth.validation');
 // const { sendMailWithGmail } = require("../../middlewares/sendEmail/verifyRegisterEmail");
 
 const ProtectCommonRoute = async (req, res, next) => {
@@ -64,10 +65,21 @@ const verifyAdmin = async (req, res, next) => {
 
 const register = async (req, res, next) => {
   try {
-    const { password, email, profile } =
-      req.body;
-    // const data = req.body;
+    const { password, confirmPassword, email, profile } = req.body;
 
+    // Validate request body against schema
+    const parsedBody = UserValidationSchema.safeParse(req);
+    // const data = req.body;
+    if (!parsedBody.success) {
+      return res.status(400).json({
+        status: false,
+        message: 'Validation error',
+        errorMessages: parsedBody.error.issues.map(issue => ({
+          path: issue.path,
+          message: issue.message,
+        })),
+      });
+    }
     // console.log(data, 'register dataaa');
     const existingEmail = await UserModel.findOne({ email });
     if (existingEmail) {
