@@ -21,6 +21,7 @@ router.route('/allUser').get(authController.getAllUsers) // get all user
 router.route('/user/:email').get(authController.getUser) // user with email 
 // router.route('/generateOTP').get(Auth.localVariables, authController.generateOTP) // generate random OTP 
 // router.route('/verifyOTP').get(authController.verifyOTP) // verify generate OTP
+router.route('/send-mail').post(authController.sendMailWithMailGun) // Send mail
 router.route('/createResetSession').get(authController.crateResetSession) // reset all the variable
 
 

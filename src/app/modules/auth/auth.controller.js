@@ -14,6 +14,20 @@ const httpStatus = require('http-status');
 const UserValidationSchema = require('./auth.validation');
 // const { sendMailWithGmail } = require("../../middlewares/sendEmail/verifyRegisterEmail");
 
+
+
+
+
+
+
+const formData = require('form-data');
+const Mailgun = require('mailgun.js');
+const mailgun = new Mailgun(formData);
+const mg = mailgun.client({ username: 'api', key: '6610efd05995e982b77f52568f379084-fe9cf0a8-05a394cc' });
+
+
+
+
 const ProtectCommonRoute = async (req, res, next) => {
   const authHeader = req.headers.authorization;
   // console.log(authHeader, 'authHeaderrrrrrrr');
@@ -80,6 +94,8 @@ const register = async (req, res, next) => {
         })),
       });
     }
+
+
     // console.log(data, 'register dataaa');
     const existingEmail = await UserModel.findOne({ email });
     if (existingEmail) {
@@ -119,6 +135,8 @@ const register = async (req, res, next) => {
 
         // await sendMailForRegisterWithGmail(mailData);
 
+
+
         return res.status(201).json({
           status: httpStatus.CREATED,
           message: 'Registration successful. Please verify your email.',
@@ -148,9 +166,6 @@ const login = async (req, res, next) => {
     }
     if (user.role === 'unauthorized') {
       return res.status(404).send({ error: 'Please verify your mail' });
-    }
-    if (user.role === 'unauthorizedSeller') {
-      return res.status(404).send({ error: 'Please wait for admin approval' });
     }
 
     const passwordCheck = await bcrypt.compare(password, user.password);
@@ -225,7 +240,7 @@ const confirmEmail = async (req, res) => {
       });
     }
 
-    user.role = 'buyer';
+    user.role = 'user';
     user.confirmationToken = undefined;
     user.confirmationTokenExpires = undefined;
 
@@ -383,6 +398,22 @@ const resetPassword = async (req, res) => {
   }
 };
 
+
+
+
+
+const sendMailWithMailGun = async () => {
+  mg.messages.create('sandbox87fb23991eee418096cb0d2917903016.mailgun.org', {
+    from: "anik561460@gmail.com",
+    to: ["anikh499@gmail.com"],
+    subject: "Hello",
+    text: "Testing some Mailgun awesomeness!",
+    html: "<h1>Testing some Mailgun awesomeness!</h1>"
+  })
+    .then(msg => console.log(msg)) // logs response data
+    .catch(err => console.log(err)); // logs any error
+};
+
 module.exports.authController = {
   ProtectCommonRoute,
   verifyAdmin,
@@ -396,5 +427,6 @@ module.exports.authController = {
   verifyOTP,
   crateResetSession,
   resetPassword,
-  deleteUserAccount
+  deleteUserAccount,
+  sendMailWithMailGun
 };

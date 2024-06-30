@@ -65,7 +65,7 @@ const moduleRoutes = [
   {
     path: '/contact',
     route: contactRoute,
-  },
+  }
 ];
 
 moduleRoutes.forEach(route => router.use(route.path, route.route));
