@@ -119,9 +119,6 @@ app.use(globalErrorHandler);
 // server
 const port = config.port || 8080;
 
-app.listen(port, () => {
-  console.log(`App is running on port ${port}`.yellow.bold);
-});
 
 app.get('/', (req, res) => {
   res.send('Inso Ai is working! YaY!');
@@ -130,16 +127,24 @@ app.get('/', (req, res) => {
 
 
 
-const sslServer = https.createServer({
-  key: fs.readFileSync(path.join(__dirname,'cert','key.pem')),
-  cert: fs.readFileSync(path.join(__dirname,'cert','cert.pem'))
+const options = https.createServer({
+  key: fs.readFileSync('/etc/letsencrypt/live/insocloud.com/privkey.pem'),
+  cert: fs.readFileSync('/etc/letsencrypt/live/insocloud.com/fullchain.pem')
 }, app)
+// const options = https.createServer({
+//   key: fs.readFileSync(path.join(__dirname,'cert','key.pem')),
+//   cert: fs.readFileSync(path.join(__dirname,'cert','cert.pem'))
+// }, app)
 
 
-sslServer.listen(3443, () => {
-  console.log("Secure Server 🚀🗝️ on port 3443")
-})
+// sslServer.listen(3443, () => {
+//   console.log("Secure Server 🚀🗝️ on port 3443")
+// })
 
+
+https.createServer(options,app).listen(port, () => {
+  console.log(`App is running on port ${port}`.yellow.bold);
+});
 
 // Handle Not Found
 app.use((req, res) => {
