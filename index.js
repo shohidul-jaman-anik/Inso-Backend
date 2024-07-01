@@ -23,6 +23,7 @@ const fs = require('fs')
 const corsConfig = {
   origin: [
     'https://www.insoai.com',
+    'https://insoai.netlify.app',
     'http://localhost:3000',
     'http://174.136.129.139',
     'http://174.136.129.139/api/v1'

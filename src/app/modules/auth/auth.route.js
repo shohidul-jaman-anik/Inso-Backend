@@ -13,7 +13,8 @@ router.route('/register/confirmation/:token').get(authController.confirmEmail)//
 
 
 router.route('/authenticate').post((req, res) => res.end()) // authenticate user
-router.route('/login').post(limiter.authLimiter, authController.login) // login in app
+router.route('/login').post( authController.login) // login in app
+// router.route('/login').post(limiter.authLimiter, authController.login) // login in app
 
 
 
