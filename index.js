@@ -16,7 +16,7 @@ const { logger } = require('./src/shared/logger');
 const https = require('https')
 const path = require('path')
 const fs = require('fs')
-
+const os = require('os');
 
 
 // Detailed CORS configuration
@@ -36,7 +36,6 @@ const corsConfig = {
 };
 app.use(cors(corsConfig))
 app.options('*', cors(corsConfig))
-
 
 
 
@@ -127,14 +126,19 @@ app.get('/', (req, res) => {
 
 
 
-const options = https.createServer({
-  key: fs.readFileSync('/etc/letsencrypt/live/insocloud.com/privkey.pem'),
-  cert: fs.readFileSync('/etc/letsencrypt/live/insocloud.com/fullchain.pem')
-}, app)
-// const options = https.createServer({
-//   key: fs.readFileSync(path.join(__dirname,'cert','key.pem')),
-//   cert: fs.readFileSync(path.join(__dirname,'cert','cert.pem'))
-// }, app)
+let privateKeyPath, certificatePath;
+if (os.platform() === 'win32') {
+  privateKeyPath = 'C:\\path\\to\\your\\certificate\\privkey.pem'; // Update this path
+  certificatePath = 'C:\\path\\to\\your\\certificate\\fullchain.pem'; // Update this path
+} else {
+  privateKeyPath = '/etc/letsencrypt/live/insocloud.com/privkey.pem';
+  certificatePath = '/etc/letsencrypt/live/insocloud.com/fullchain.pem';
+}
+
+const options = {
+  key: fs.readFileSync(privateKeyPath),
+  cert: fs.readFileSync(certificatePath)
+};
 
 
 // sslServer.listen(3443, () => {
@@ -142,7 +146,7 @@ const options = https.createServer({
 // })
 
 
-https.createServer(options,app).listen(port, () => {
+app.listen(port, () => {
   console.log(`App is running on port ${port}`.yellow.bold);
 });
 
