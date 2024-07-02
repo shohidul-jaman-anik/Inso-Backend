@@ -26,7 +26,6 @@ const corsConfig = {
     'https://insoai.netlify.app',
     'http://localhost:3000',
     'http://174.136.129.139',
-    'http://174.136.129.139/api/v1'
   ],
   credentials: true,
   methods: ["GET", "POST", "DELETE", "PUT", "PATCH"],
@@ -124,26 +123,6 @@ app.get('/', (req, res) => {
 });
 
 
-
-
-let privateKeyPath, certificatePath;
-if (os.platform() === 'win32') {
-  privateKeyPath = 'C:\\path\\to\\your\\certificate\\privkey.pem'; // Update this path
-  certificatePath = 'C:\\path\\to\\your\\certificate\\fullchain.pem'; // Update this path
-} else {
-  privateKeyPath = '/etc/letsencrypt/live/insocloud.com/privkey.pem';
-  certificatePath = '/etc/letsencrypt/live/insocloud.com/fullchain.pem';
-}
-
-const options = {
-  key: fs.readFileSync(privateKeyPath),
-  cert: fs.readFileSync(certificatePath)
-};
-
-
-// sslServer.listen(3443, () => {
-//   console.log("Secure Server 🚀🗝️ on port 3443")
-// })
 
 
 app.listen(port, () => {

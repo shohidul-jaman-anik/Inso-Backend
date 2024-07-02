@@ -81,6 +81,6 @@ exports.deleteMultipleAiResponses = catchAsync(async (req, res) => {
         statusCode: httpStatus.NO_CONTENT,
         success: true,
         message: 'Delete Successfully',
-        data: result,
+        data: result?.message,
     });
 });

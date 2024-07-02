@@ -131,17 +131,27 @@ exports.deleteOneAiResponseService = async data => {
         };
     }
 };
-
-
-
-
 exports.deleteMultipleAiResponsesService = async data => {
-    const { userId, aiResponseIds } = data;
-    console.log(aiResponseIds, 'aiResponseIds')
+    const { userId, aiResponseId: aiResponseIds } = data; // Note the renaming here
+
+    // Log the incoming data for debugging purposes
+    console.log('Incoming data:', data);
+
+    // Validate that aiResponseIds is defined and is an array
+    if (!Array.isArray(aiResponseIds)) {
+        console.error('Invalid aiResponseIds:', aiResponseIds);
+        return {
+            success: false,
+            message: 'Invalid aiResponseIds provided'
+        };
+    }
+
+    console.log(aiResponseIds, 'aiResponseIds');
     const session = await mongoose.startSession();
-    session.startTransaction();
 
     try {
+        await session.startTransaction();  // Ensure this is properly awaited
+
         // Delete the AI responses
         const deleteResults = await Promise.all(
             aiResponseIds.map(id => llamaAi.deleteOne({ _id: id }).session(session))
@@ -159,17 +169,21 @@ exports.deleteMultipleAiResponsesService = async data => {
             console.log(userUpdateResult, 'userUpdateResult');
 
             // Check if the user model was successfully updated
-            if (userUpdateResult.acknowledged && userUpdateResult.modifiedCount === 1) {
+            if (userUpdateResult.acknowledged && userUpdateResult.modifiedCount > 0) {
                 await session.commitTransaction();
                 session.endSession();
                 return {
+                    statusCode: 500,
                     success: true,
-                    message: 'AI responses and user references deleted successfully'
+                    message: 'AI responses and user references deleted successfully',
+                    result:""
                 };
             } else {
+                console.error('Failed to update the user model', userUpdateResult);
                 throw new Error('Failed to update the user model');
             }
         } else {
+            console.error('Failed to delete one or more AI responses', deleteResults);
             throw new Error('Failed to delete one or more AI responses');
         }
     } catch (error) {
@@ -183,3 +197,4 @@ exports.deleteMultipleAiResponsesService = async data => {
         };
     }
 };
+
