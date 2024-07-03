@@ -119,7 +119,17 @@ const port = config.port || 8080;
 
 
 app.get('/', (req, res) => {
-  res.send('Inso Ai is working! YaY!');
+  const htmlPath = path.join(__dirname, 'src', 'views', 'index.html');
+  console.log('Attempting to read file:', htmlPath); // Log the file path
+
+  fs.readFile(htmlPath, 'utf8', (err, data) => {
+    if (err) {
+      console.error('Error reading the HTML file:', err); // Log the error details
+      res.status(500).send('An error occurred while loading the page.');
+    } else {
+      res.send(data);
+    }
+  });
 });
 
 
