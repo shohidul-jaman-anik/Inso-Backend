@@ -10,6 +10,10 @@ const llamaSchema = new mongoose.Schema({
         type: String,
         // required: true,
     },
+    prompt: {
+        type: String,
+        // required: true,
+    },
     done: {
         type: Boolean,
         // required: true,

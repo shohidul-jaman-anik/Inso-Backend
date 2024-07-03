@@ -9,10 +9,10 @@ const mongoose = require('mongoose');
 
 module.exports.OllamaAiGetResponseService = async (data) => {
     const url = 'http://localhost:11434/api/generate';
-
+    const question = data?.prompt
     const resData = {
         model: "llama3",
-        prompt: data?.prompt,
+        prompt: question,
         stream: false
     };
 
@@ -33,8 +33,8 @@ module.exports.OllamaAiGetResponseService = async (data) => {
 
             const responseData = {
                 user: userId,
-                question: data?.prompt,
                 response: response?.data?.response,
+                prompt: question,
                 done: response?.data?.done,
                 total_duration: response?.data?.total_duration,
                 load_duration: response?.data?.load_duration,

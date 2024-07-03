@@ -6,9 +6,9 @@ const { OllamaAiGetResponseService, OllamaAiGetResponseFromDbService, deleteOneA
 
 exports.OllamaAiGetResponse = catchAsync(async (req, res) => {
 
-    const query = req.body.prompt;
+    const prompt = req.body?.prompt;
 
-    if (!query) {
+    if (!prompt) {
         return sendResponse(res, {
             statusCode: httpStatus.BAD_REQUEST,
             success: false,
