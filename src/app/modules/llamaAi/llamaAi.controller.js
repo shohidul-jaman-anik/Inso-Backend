@@ -83,26 +83,7 @@ exports.deleteMultipleAiResponses = catchAsync(async (req, res) => {
         statusCode: httpStatus.NO_CONTENT,
         success: true,
         message: 'Delete Successfully',
-        data: result?.message,
+        data: result,
     });
 });
 
-
-exports.deleteAllAiResponses = catchAsync(async (req, res) => {
-    const result = await deleteAllAiResponsesService(req.body);
-    console.log(result, 'resultttt');
-
-    if (!result.success) {
-        return res.status(httpStatus.INTERNAL_SERVER_ERROR).json({
-            status: 'fail',
-            error: result.message,
-        });
-    }
-
-    sendResponse(res, {
-        statusCode: httpStatus.NO_CONTENT,
-        success: true,
-        message: 'Delete All Responses Successfully',
-        data: result?.message,
-    });
-});
