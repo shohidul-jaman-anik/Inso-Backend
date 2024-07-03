@@ -32,9 +32,11 @@ exports.OllamaAiGetResponse = catchAsync(async (req, res) => {
 
 exports.OllamaAiGetResponseFromDb = catchAsync(async (req, res) => {
 
-    const userId = req.body?.userId;
+    // const userId = req.body?.userId;
+    const id = req.params?.userId;
+    console.log(id,'idddddd')
 
-    const responseData = await OllamaAiGetResponseFromDbService(userId);
+    const responseData = await OllamaAiGetResponseFromDbService(id);
 
     sendResponse(res, {
         statusCode: httpStatus.OK,
@@ -81,6 +83,26 @@ exports.deleteMultipleAiResponses = catchAsync(async (req, res) => {
         statusCode: httpStatus.NO_CONTENT,
         success: true,
         message: 'Delete Successfully',
+        data: result?.message,
+    });
+});
+
+
+exports.deleteAllAiResponses = catchAsync(async (req, res) => {
+    const result = await deleteAllAiResponsesService(req.body);
+    console.log(result, 'resultttt');
+
+    if (!result.success) {
+        return res.status(httpStatus.INTERNAL_SERVER_ERROR).json({
+            status: 'fail',
+            error: result.message,
+        });
+    }
+
+    sendResponse(res, {
+        statusCode: httpStatus.NO_CONTENT,
+        success: true,
+        message: 'Delete All Responses Successfully',
         data: result?.message,
     });
 });
