@@ -26,6 +26,7 @@ const corsConfig = {
     'https://insoai.netlify.app',
     'http://localhost:3000',
     'http://174.136.129.139',
+    'https://rental-home-web.netlify.app',
   ],
   credentials: true,
   methods: ["GET", "POST", "DELETE", "PUT", "PATCH"],
