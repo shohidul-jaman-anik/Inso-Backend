@@ -25,6 +25,47 @@ const noteSchema = new mongoose.Schema({
   },
 });
 
+noteSchema.methods = {
+  findCurrentData: function () {
+    const currentYear = new Date().getFullYear();
+    const startOfYear = new Date(currentYear, 0, 1); // January 1st of the current year
+    const endOfYear = new Date(currentYear + 1, 0, 1); // January 1st of the next year
+
+    return this.model('Notes').find({
+      createdAt: {
+        $gte: startOfYear,
+        $lt: endOfYear
+      }
+    });
+  }
+}
+
+noteSchema.statics = {
+  findCurrentData: function () {
+    const currentYear = new Date().getFullYear();
+    const startOfYear = new Date(currentYear, 0, 1); // January 1st of the current year
+    const endOfYear = new Date(currentYear + 1, 0, 1); // January 1st of the next year
+
+    return this.model('Notes').find({
+      createdAt: {
+        $gte: startOfYear,
+        $lt: endOfYear
+      }
+    });
+  }
+}
+
+// Define the query helper
+noteSchema.query = {
+  byUserIdAndTitle: function (userId, keyword) {
+    return this.find({
+      userId: mongoose.Types.ObjectId(userId),
+      title: new RegExp(keyword, 'i') // 'i' for case-insensitive search
+    });
+  }
+}
+
+
 const Notes = mongoose.model('Notes', noteSchema);
 
 module.exports = Notes;
