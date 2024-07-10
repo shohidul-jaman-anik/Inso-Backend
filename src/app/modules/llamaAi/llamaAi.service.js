@@ -6,6 +6,98 @@ const mongoose = require('mongoose');
 const LlamaAiSession = require('./llamaAiSession.model');
 const { generateSessionId } = require('./llamaAi.utils');
 
+
+
+// module.exports.OllamaAiGetResponseService = async data => {
+//   const url = 'http://localhost:11434/api/generate';
+//   const question = data.prompt;
+//   const userId = data.userId;
+//   let sessionId = data.sessionId;
+
+//   if (!sessionId) {
+//     sessionId = generateSessionId(24); // Generate a session ID if not provided
+//   }
+
+//   const resData = {
+//     model: 'llama3',
+//     prompt: question,
+//     stream: false,
+//   };
+
+//   const session = await mongoose.startSession();
+//   session.startTransaction();
+
+//   try {
+//     const response = await axios.post(url, resData, {
+//       headers: { 'Content-Type': 'application/json' },
+//     });
+
+//     if (response.status === 200) {
+//       const responseData = {
+//         response: response.data.response,
+//         prompt: question,
+//         done: response.data.done,
+//         total_duration: response.data.total_duration,
+//         load_duration: response.data.load_duration,
+//         created_at: new Date(),
+//       };
+
+//       let aiSession = await LlamaAiSession.findOne({
+//         sessionId,
+//         user: userId,
+//       }).session(session);
+//       if (!aiSession) {
+//         aiSession = new LlamaAiSession({
+//           user: userId,
+//           sessionId,
+//           responses: [responseData],
+//         });
+//         await aiSession.save({ session });
+//         await UserModel.findByIdAndUpdate(
+//           userId,
+//           { $push: { llamaAiSessions: aiSession._id } },
+//           { session },
+//         );
+//       } else {
+//         aiSession.responses.push(responseData);
+//         await aiSession.save({ session });
+//       }
+
+//       await session.commitTransaction();
+//       session.endSession();
+
+//       return {
+//         statusCode: httpStatus.OK,
+//         success: true,
+//         message: 'AI response saved successfully',
+//         responseData,
+//       };
+//     } else {
+//       throw new Error('Failed to get AI response');
+//     }
+//   } catch (error) {
+//     await session.abortTransaction();
+//     session.endSession();
+//     console.error('Error occurred while fetching AI response:', error);
+//     return {
+//       statusCode: httpStatus.INTERNAL_SERVER_ERROR,
+//       success: false,
+//       message: 'An error occurred while fetching AI response',
+//       error: error.message,
+//     };
+//   }
+// };
+
+const mongoose = require('mongoose');
+const axios = require('axios');
+const httpStatus = require('http-status');
+const LlamaAiSession = require('./models/LlamaAiSession'); // Adjust the path as necessary
+const UserModel = require('./models/User'); // Adjust the path as necessary
+
+function generateSessionId(length) {
+  return require('crypto').randomBytes(length).toString('hex');
+}
+
 module.exports.OllamaAiGetResponseService = async data => {
   const url = 'http://localhost:11434/api/generate';
   const question = data.prompt;
@@ -26,9 +118,12 @@ module.exports.OllamaAiGetResponseService = async data => {
   session.startTransaction();
 
   try {
+    console.log('Fetching AI response...');
     const response = await axios.post(url, resData, {
       headers: { 'Content-Type': 'application/json' },
     });
+
+    console.log('AI response received:', response.data);
 
     if (response.status === 200) {
       const responseData = {
@@ -44,7 +139,9 @@ module.exports.OllamaAiGetResponseService = async data => {
         sessionId,
         user: userId,
       }).session(session);
+
       if (!aiSession) {
+        console.log('Creating new AI session...');
         aiSession = new LlamaAiSession({
           user: userId,
           sessionId,
@@ -54,15 +151,19 @@ module.exports.OllamaAiGetResponseService = async data => {
         await UserModel.findByIdAndUpdate(
           userId,
           { $push: { llamaAiSessions: aiSession._id } },
-          { session },
+          { session }
         );
       } else {
+        console.log('Updating existing AI session...');
         aiSession.responses.push(responseData);
         await aiSession.save({ session });
       }
 
       await session.commitTransaction();
+      console.log('Transaction committed successfully.');
       session.endSession();
+
+      console.log('AI response saved successfully:', responseData);
 
       return {
         statusCode: httpStatus.OK,
@@ -74,9 +175,10 @@ module.exports.OllamaAiGetResponseService = async data => {
       throw new Error('Failed to get AI response');
     }
   } catch (error) {
+    console.error('Error occurred:', error);
     await session.abortTransaction();
+    console.log('Transaction aborted.');
     session.endSession();
-    console.error('Error occurred while fetching AI response:', error);
     return {
       statusCode: httpStatus.INTERNAL_SERVER_ERROR,
       success: false,
@@ -85,6 +187,16 @@ module.exports.OllamaAiGetResponseService = async data => {
     };
   }
 };
+
+// Ensure to close the session in case of any error and also log more information
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('Unhandled Rejection at:', promise, 'reason:', reason);
+  mongoose.connection.close(() => {
+    console.log('Mongoose default connection disconnected through app termination');
+    process.exit(0);
+  });
+});
+
 
 module.exports.getAiResponsesBySession = async sessionId => {
   const sessionData = await LlamaAiSession.findOne({
