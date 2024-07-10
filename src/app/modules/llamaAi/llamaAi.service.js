@@ -6,8 +6,6 @@ const mongoose = require('mongoose');
 const LlamaAiSession = require('./llamaAiSession.model');
 const { generateSessionId } = require('./llamaAi.utils');
 
-
-
 module.exports.OllamaAiGetResponseService = async data => {
   const url = 'http://localhost:11434/api/generate';
   const question = data.prompt;
@@ -88,12 +86,12 @@ module.exports.OllamaAiGetResponseService = async data => {
   }
 };
 
-
-
-module.exports.getAiResponsesBySession = async (userId, sessionId) => {
+module.exports.getAiResponsesBySession = async sessionId => {
   const sessionData = await LlamaAiSession.findOne({
     sessionId,
-    user: userId,
+  }).populate({
+    path: 'user',
+    select: 'email',
   });
   if (!sessionData) {
     return {
@@ -105,13 +103,13 @@ module.exports.getAiResponsesBySession = async (userId, sessionId) => {
   return sessionData;
 };
 
-
-exports.deleteOneLlamaAiSession = async (userId, session) => {
-
-console.log(userId, session,'userId, session')
+exports.deleteOneLlamaAiSession = async sessionId => {
   // Delete the LlamaAiSession
+  const userData = await LlamaAiSession.findOne({
+    _id: sessionId,
+  });
   const deleteResult = await LlamaAiSession.deleteOne({
-    _id: session,
+    _id: sessionId,
   });
 
   console.log(deleteResult, 'deleteResult deleteResult');
@@ -120,14 +118,14 @@ console.log(userId, session,'userId, session')
   if (deleteResult.deletedCount === 1) {
     // Remove the LlamaAiSession reference from the user model
     const userUpdateResult = await UserModel.updateOne(
-      { _id: userId },
-      { $pull: { llamaAiSessions: session } },
+      { _id: userData.user },
+      { $pull: { llamaAiSessions: sessionId } },
     );
 
     console.log(userUpdateResult, 'userUpdateResult userUpdateResult');
 
     // Check if the user model was successfully updated
-    if (userUpdateResult.nModified === 1) {
+    if (userUpdateResult.modifiedCount === 1) {
       return {
         success: true,
         message: 'LlamaAiSession and user reference deleted successfully',
@@ -140,62 +138,54 @@ console.log(userId, session,'userId, session')
   }
 };
 
-exports.deleteMultipleAiResponsesService = async data => {
-  const { userId, aiResponseId: aiResponseIds } = data; // Note the renaming here
-
-  // Log the incoming data for debugging purposes
-  console.log('Incoming data:', data);
-
-  // Validate that aiResponseIds is defined and is an array
-  if (!Array.isArray(aiResponseIds)) {
-    console.error('Invalid aiResponseIds:', aiResponseIds);
-    return {
-      success: false,
-      message: 'Invalid aiResponseIds provided',
-    };
-  }
-
-  console.log(aiResponseIds, 'aiResponseIds');
+exports.deleteAllAiResponsesService = async userId => {
   const session = await mongoose.startSession();
 
   try {
-    await session.startTransaction(); // Ensure this is properly awaited
+    await session.startTransaction();
 
-    // Delete the AI responses
+    // Fetch user data to get the LlamaAiSession array
+    const user = await UserModel.findById(userId).session(session);
+    if (
+      !user ||
+      !user.llamaAiSessions ||
+      !Array.isArray(user.llamaAiSessions)
+    ) {
+      throw new Error('User or LlamaAiSession data not found');
+    }
+
+    const aiSessionIds = user.llamaAiSessions.map(id => id.toString());
+
+    // Delete the AI sessions
     const deleteResults = await Promise.all(
-      aiResponseIds.map(id => llamaAi.deleteOne({ _id: id }).session(session)),
+      aiSessionIds.map(id =>
+        LlamaAiSession.deleteOne({ _id: id }).session(session),
+      ),
     );
-    console.log(deleteResults, 'deleteResults');
 
-    // Check if all AI responses were successfully deleted
-    const allDeleted = deleteResults.every(
-      result => result.acknowledged && result.deletedCount === 1,
-    );
+    // Check if all AI sessions were successfully deleted
+    const allDeleted = deleteResults.every(result => result.deletedCount === 1);
+
     if (allDeleted) {
-      // Remove the AI response references from the user model
+      // Remove the AI session references from the user model
       const userUpdateResult = await UserModel.updateOne(
         { _id: userId },
-        { $pull: { llamaAi: { $in: aiResponseIds } } },
+        { $pull: { llamaAiSessions: { $in: aiSessionIds } } },
       ).session(session);
-      console.log(userUpdateResult, 'userUpdateResult');
 
-      // Check if the user model was successfully updated
       if (userUpdateResult.acknowledged && userUpdateResult.modifiedCount > 0) {
         await session.commitTransaction();
         session.endSession();
         return {
-          statusCode: 500,
+          statusCode: 200,
           success: true,
-          message: 'AI responses and user references deleted successfully',
-          result: '',
+          message: 'AI sessions and user references deleted successfully',
         };
       } else {
-        console.error('Failed to update the user model', userUpdateResult);
         throw new Error('Failed to update the user model');
       }
     } else {
-      console.error('Failed to delete one or more AI responses', deleteResults);
-      throw new Error('Failed to delete one or more AI responses');
+      throw new Error('Failed to delete one or more AI sessions');
     }
   } catch (error) {
     await session.abortTransaction();
@@ -208,62 +198,3 @@ exports.deleteMultipleAiResponsesService = async data => {
     };
   }
 };
-
-
-
-exports.deleteAllAiResponsesService = async (userId) => {
-    const session = await mongoose.startSession();
-  
-    try {
-      await session.startTransaction();
-  
-      // Fetch user data to get the LlamaAiSession array
-      const user = await UserModel.findById(userId).session(session);
-      if (!user || !user.llamaAiSessions || !Array.isArray(user.llamaAiSessions)) {
-        throw new Error('User or LlamaAiSession data not found');
-      }
-  
-      const aiSessionIds = user.llamaAiSessions.map(id => id.toString());
-  
-      // Delete the AI sessions
-      const deleteResults = await Promise.all(
-        aiSessionIds.map(id => LlamaAiSession.deleteOne({ _id: id }).session(session)),
-      );
-  
-      // Check if all AI sessions were successfully deleted
-      const allDeleted = deleteResults.every(
-        result => result.deletedCount === 1,
-      );
-  
-      if (allDeleted) {
-        // Remove the AI session references from the user model
-        const userUpdateResult = await UserModel.updateOne(
-          { _id: userId },
-          { $pull: { llamaAiSessions: { $in: aiSessionIds } } },
-        ).session(session);
-  
-        if (userUpdateResult.acknowledged && userUpdateResult.modifiedCount > 0) {
-          await session.commitTransaction();
-          session.endSession();
-          return {
-            statusCode: 200,
-            success: true,
-            message: 'AI sessions and user references deleted successfully',
-          };
-        } else {
-          throw new Error('Failed to update the user model');
-        }
-      } else {
-        throw new Error('Failed to delete one or more AI sessions');
-      }
-    } catch (error) {
-      await session.abortTransaction();
-      session.endSession();
-      console.error('An error occurred:', error);
-      return {
-        success: false,
-        message: 'An internal server error occurred',
-        error: error.message,
-      };
-    }
-  };
