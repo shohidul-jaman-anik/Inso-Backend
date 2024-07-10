@@ -3,20 +3,19 @@ const Notes = require('./notes.model');
 const mongoose = require('mongoose');
 const ObjectId = mongoose.Types.ObjectId;
 
-
 module.exports.addTaskServices = async (userId, data) => {
   const session = await mongoose.startSession();
   session.startTransaction();
 
   try {
     // Step 1: Create a new Notes document
-    const result = await Notes.create(data, { session });
+    const result = await Notes.create(data);
 
     // Step 2: Update the UserModel to push the created Notes _id to the notes array
     const updatedUser = await UserModel.findOneAndUpdate(
       { _id: userId },
       { $push: { notes: result._id } },
-      { new: true, session }
+      { new: true },
     );
 
     // Commit the transaction if everything is successful
@@ -45,7 +44,7 @@ module.exports.getAllTaskServiceById = async id => {
         from: 'users', // Foreign collection Name
         localField: 'userId', // Field in the local collection (Notes) to match
         foreignField: '_id', // Field in the foreign collection (users) to match
-        as: 'userDetails',  // Name for the new array field in the output documents
+        as: 'userDetails', // Name for the new array field in the output documents
       },
     },
     {
@@ -86,17 +85,45 @@ module.exports.updateTaskService = async (storeId, data) => {
 };
 
 exports.deleteTaskService = async id => {
-  const result = await Notes.deleteOne({ _id: id });
-  return result;
+  try {
+    // Step 1: Find the Notes document and its userId
+    const note = await Notes.findById(id);
+    if (!note) {
+      throw new Error('Notes document not found.');
+    }
+    const userId = note.userId;
+
+    // Step 2: Delete the Notes document
+    const result = await Notes.deleteOne({ _id: id });
+    if (result.deletedCount === 0) {
+      throw new Error('Failed to delete Notes document.');
+    }
+
+    // Step 3: Example of updating UserModel (Adjust this as per your requirement)
+    // Replace this example with your actual update logic for UserModel
+    const updatedUser = await UserModel.findOneAndUpdate(
+      { _id: userId },
+      { $pull: { notes: id } }, // Example update operation, adjust as needed
+      { new: true },
+    );
+
+    return result;
+  } catch (error) {
+    console.error('Error occurred while deleting:', error);
+    throw error;
+  }
 };
 
 exports.bulkDeleteTaskService = async ids => {
   console.log(ids, 'idssssssss');
   const result = await Notes.deleteMany({ _id: { $in: ids } });
 
+  const updatedUser = await UserModel.findOneAndUpdate(
+    { _id: userId },
+    { $pull: { notes: id } }, // Example update operation, adjust as needed
+    { new: true },
+  );
+
   console.log(result);
   return result;
 };
-
-
-
