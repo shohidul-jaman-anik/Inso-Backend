@@ -19,7 +19,7 @@ const { catchAsync } = require('../../../shared/catchAsync');
 module.exports.addTask = catchAsync(async (req, res) => {
   // console.log(req.body, "blog dataaaa");
   const data = req.body;
-  const userId = req.body.userId;
+  const userId = req.body?.userId;
   const result = await addTaskServices(userId, data);
 
   sendResponse(res, {

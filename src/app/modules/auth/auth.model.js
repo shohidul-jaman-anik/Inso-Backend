@@ -1,11 +1,14 @@
 const mongoose = require('mongoose');
 const crypto = require('crypto');
-
+const emailValidator = require('email-validator');
 const UserSchema = new mongoose.Schema({
   email: {
     type: String,
     required: [true, 'Please provide a unique email'],
     unique: true,
+    validate: function () {
+      return emailValidator.validate(this.email);
+    },
   },
   password: {
     type: String,
@@ -49,9 +52,17 @@ UserSchema.methods.generateConfirmationToken = function () {
   return token;
 };
 
+// Before saving database
+UserSchema.pre('save', function () {
+  console.log('Before saving database');
 
+});
+
+// After saving database
+UserSchema.post('', function (doc) {
+  console.log(doc, 'After saving database');
+});
 
 const UserModel = mongoose.model('User', UserSchema);
 
 module.exports = UserModel;
-

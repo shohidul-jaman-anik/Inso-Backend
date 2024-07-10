@@ -23,6 +23,7 @@ const noteSchema = new mongoose.Schema({
     ref: 'User', // Assuming you have a User model
     required: true,
   },
+
 });
 
 noteSchema.methods = {
@@ -31,12 +32,13 @@ noteSchema.methods = {
     const startOfYear = new Date(currentYear, 0, 1); // January 1st of the current year
     const endOfYear = new Date(currentYear + 1, 0, 1); // January 1st of the next year
 
-    return this.model('Notes').find({
+    const result = this.model('Notes').find({
       createdAt: {
         $gte: startOfYear,
         $lt: endOfYear
       }
     });
+    return result;
   }
 }
 
@@ -58,10 +60,11 @@ noteSchema.statics = {
 // Define the query helper
 noteSchema.query = {
   byUserIdAndTitle: function (userId, keyword) {
-    return this.find({
+    const result = this.find({
       userId: mongoose.Types.ObjectId(userId),
       title: new RegExp(keyword, 'i') // 'i' for case-insensitive search
     });
+    return result;
   }
 }
 
