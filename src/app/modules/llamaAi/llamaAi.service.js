@@ -107,7 +107,7 @@ module.exports.getAiResponsesBySession = async sessionId => {
 };
 
 exports.deleteOneLlamaAiSession = async sessionId => {
-  // Delete the LlamaAiSession
+  
   const userData = await LlamaAiSession.findOne({
     _id: sessionId,
   });
@@ -201,3 +201,5 @@ exports.deleteAllAiResponsesService = async userId => {
     };
   }
 };
+
+
