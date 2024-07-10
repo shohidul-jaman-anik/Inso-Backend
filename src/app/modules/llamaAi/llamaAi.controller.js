@@ -1,7 +1,7 @@
 const httpStatus = require('http-status');
 const { sendResponse } = require('../../../shared/sendResponse');
 const { catchAsync } = require('../../../shared/catchAsync');
-const { OllamaAiGetResponseService, OllamaAiGetResponseFromDbService, deleteOneAiResponseService, deleteMultipleAiResponsesService, deleteAllAiResponsesService } = require('./llamaAi.service');
+const { OllamaAiGetResponseService, getAiResponsesBySession, deleteMultipleAiResponsesService, deleteAllAiResponsesService, deleteOneLlamaAiSession } = require('./llamaAi.service');
 
 
 exports.OllamaAiGetResponse = catchAsync(async (req, res) => {
@@ -32,11 +32,12 @@ exports.OllamaAiGetResponse = catchAsync(async (req, res) => {
 
 exports.OllamaAiGetResponseFromDb = catchAsync(async (req, res) => {
 
-    // const userId = req.body?.userId;
+    const session = req.body?.sessionId;
+    console.log(session,'session')
     const id = req.params?.userId;
     console.log(id,'idddddd')
 
-    const responseData = await OllamaAiGetResponseFromDbService(id);
+    const responseData = await getAiResponsesBySession(id,session);
 
     sendResponse(res, {
         statusCode: httpStatus.OK,
@@ -49,8 +50,9 @@ exports.OllamaAiGetResponseFromDb = catchAsync(async (req, res) => {
 
 
 exports.deleteOneAiResponse = catchAsync(async (req, res) => {
-
-    const result = await deleteOneAiResponseService(req.body);
+    const session = req.body?.session;
+    const id = req.params?.userId;
+    const result = await deleteOneLlamaAiSession(id,session);
     console.log(result, 'resultttt')
     if (!result.success) {
         return res.status(httpStatus.INTERNAL_SERVER_ERROR).json({

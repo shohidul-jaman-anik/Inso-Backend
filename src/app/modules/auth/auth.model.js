@@ -35,6 +35,9 @@ const UserSchema = new mongoose.Schema({
       ref: 'llamaAi',
     },
   ],
+  llamaAiSessions: [
+    { type: mongoose.Schema.Types.ObjectId, ref: 'LlamaAiSession' },
+  ],
   confirmationToken: String,
   confirmationTokenExpires: Date,
 });
@@ -55,7 +58,6 @@ UserSchema.methods.generateConfirmationToken = function () {
 // Before saving database
 UserSchema.pre('save', function () {
   console.log('Before saving database');
-
 });
 
 // After saving database
