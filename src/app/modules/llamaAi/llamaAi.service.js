@@ -74,6 +74,7 @@ module.exports.OllamaAiGetResponseService = async data => {
         statusCode: httpStatus.OK,
         success: true,
         message: 'AI response saved successfully',
+        sessionId,
         responseData,
       };
     } else {
