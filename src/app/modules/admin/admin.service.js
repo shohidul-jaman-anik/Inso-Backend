@@ -39,10 +39,13 @@ module.exports.getAllUsersService = async (filters, paginationOptions) => {
     .limit(limit);
 
   const total = await UserModel.estimatedDocumentCount();
-  const totalSeller = await UserModel.countDocuments({
-    $and: [{ seller: true }, { role: 'seller' }],
+  const totalUser = await UserModel.countDocuments({
+    $and: [{ role: 'user' }],
   });
-  const totalBuyer = await UserModel.countDocuments({ role: 'buyer' });
+  const totalPaidUser = await UserModel.countDocuments({
+    role: 'user',
+    paid: true,
+  });
   const unverifyUsers = await UserModel.countDocuments({
     role: 'unauthorized',
   });
@@ -51,8 +54,8 @@ module.exports.getAllUsersService = async (filters, paginationOptions) => {
       page,
       limit,
       total,
-      totalSeller,
-      totalBuyer,
+      totalUser,
+      totalPaidUser,
       unverifyUsers,
     },
     data: users,
@@ -69,8 +72,6 @@ module.exports.updateUserRoleService = async (id, userRole) => {
   });
   return result;
 };
-
-
 
 module.exports.makeAdminService = async userId => {
   const filter = { _id: userId };
