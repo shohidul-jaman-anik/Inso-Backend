@@ -1,40 +1,45 @@
 const mongoose = require('mongoose');
 const crypto = require('crypto');
 const emailValidator = require('email-validator');
-const UserSchema = new mongoose.Schema({
-  email: {
-    type: String,
-    required: [true, 'Please provide a unique email'],
-    unique: true,
-    validate: function () {
-      return emailValidator.validate(this.email);
+const UserSchema = new mongoose.Schema(
+  {
+    email: {
+      type: String,
+      required: [true, 'Please provide a unique email'],
+      unique: true,
+      validate: function () {
+        return emailValidator.validate(this.email);
+      },
     },
-  },
-  password: {
-    type: String,
-    required: [true, 'Please provide a password'],
-    unique: false,
-  },
-  role: {
-    type: String,
-    enum: {
-      values: ['seller', 'buyer', 'admin', 'unauthorized'],
+    password: {
+      type: String,
+      required: [true, 'Please provide a password'],
+      unique: false,
     },
-    default: 'unauthorized',
-  },
-  profile: { type: String },
-  notes: [
-    {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Notes',
+    role: {
+      type: String,
+      enum: {
+        values: ['seller', 'buyer', 'admin', 'unauthorized'],
+      },
+      default: 'unauthorized',
     },
-  ],
-  llamaAiSessions: [
-    { type: mongoose.Schema.Types.ObjectId, ref: 'LlamaAiSession' },
-  ],
-  confirmationToken: String,
-  confirmationTokenExpires: Date,
-});
+    profile: { type: String },
+    notes: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Notes',
+      },
+    ],
+    llamaAiSessions: [
+      { type: mongoose.Schema.Types.ObjectId, ref: 'LlamaAiSession' },
+    ],
+    confirmationToken: String,
+    confirmationTokenExpires: Date,
+  },
+  {
+    timestamps: true,
+  },
+);
 
 UserSchema.methods.generateConfirmationToken = function () {
   const token = crypto.randomBytes(32).toString('hex');

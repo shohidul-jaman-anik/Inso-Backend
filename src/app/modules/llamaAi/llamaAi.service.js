@@ -1,10 +1,15 @@
 const httpStatus = require('http-status');
 const axios = require('axios');
 const UserModel = require('../auth/auth.model');
-const llamaAi = require('./llamaAi.model');
+
 const mongoose = require('mongoose');
 const LlamaAiSession = require('./llamaAiSession.model');
-const { generateSessionId } = require('./llamaAi.utils');
+const {
+  generateSessionId,
+  AutoDeleteOldDataService,
+  AutoDeleteOldSessionData,
+} = require('./llamaAi.utils');
+const cron = require('node-cron');
 
 module.exports.OllamaAiGetResponseService = async data => {
   const url = 'http://localhost:11434/api/generate';
@@ -107,9 +112,11 @@ module.exports.OllamaAiGetResponseService = async data => {
 module.exports.getAiResponsesBySession = async userId => {
   const sessionData = await UserModel.findOne({
     _id: userId,
-  }).select("email profile").populate({
-    path: 'llamaAiSessions',
-  });
+  })
+    .select('email profile')
+    .populate({
+      path: 'llamaAiSessions',
+    });
   if (!sessionData) {
     return {
       statusCode: httpStatus.NOT_FOUND,
@@ -119,6 +126,18 @@ module.exports.getAiResponsesBySession = async userId => {
   }
   return sessionData;
 };
+
+
+cron.schedule('0 0 * * *', () => {
+  console.log('Running scheduled job to delete old session data');
+  module.exports.AutoDeleteOldSessionData();
+});
+
+// For every Second
+// cron.schedule('*/1 * * * * *', () => {
+//   console.log('Running scheduled job to delete old session data');
+//   AutoDeleteOldSessionData();
+// });
 
 exports.deleteOneLlamaAiSession = async sessionId => {
   const userData = await LlamaAiSession.findOne({
