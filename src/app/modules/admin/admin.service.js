@@ -1,8 +1,6 @@
 const paginationHelpers = require('../../helpers/paginationHelpers');
 const UserModel = require('../auth/auth.model');
 
-
-
 // ===========================================
 //                  All Users
 //============================================
@@ -35,6 +33,7 @@ module.exports.getAllUsersService = async (filters, paginationOptions) => {
   }
 
   const users = await UserModel.find({ $and: andConditions })
+    .select('-password')
     .sort(sortConditions)
     .skip(skip)
     .limit(limit);
@@ -71,19 +70,7 @@ module.exports.updateUserRoleService = async (id, userRole) => {
   return result;
 };
 
-//===================  Buyer =========================
-module.exports.getAllBuyerServices = async () => {
-  const result = await UserModel.find({ role: 'buyer' });
-  return result;
-};
 
-//====================  Admin ========================
-
-module.exports.getSellerServiceById = async id => {
-  const result = await UserModel.findOne({ _id: id });
-  console.log(result);
-  return result;
-};
 
 module.exports.makeAdminService = async userId => {
   const filter = { _id: userId };

@@ -6,47 +6,35 @@ const {
   updateUserRoleService,
   getAllUsersService,
   makeAdminService,
-  getAllBuyerServices,
 } = require('./admin.service');
 
-const getAllUser = async (req, res, next) => {
+const getAllUsers = async (req, res, next) => {
   try {
-    // const buyers = await UserModel.findOne({ role: 'buyer' })
-    const buyers = await getAllBuyerServices();
+    const filters = pick(req.query, [
+      'searchTerm',
+      'email',
+      'firstName',
+      'lastName',
+    ]);
+
+    const paginationOptions = pick(req.query, paginationFields);
+
+    const users = await getAllUsersService(filters, paginationOptions);
     res.status(200).json({
       status: 'Success',
-      message: 'All user get Successfully',
-      data: buyers,
+      message: 'Users find Successfully',
+      meta: users.meta,
+      data: users.data,
     });
   } catch (error) {
     res.status(400).json({
       status: 'Fail',
-      message: "All user couldn't found Successfully",
+      message: "Users couldn't found Successfully",
       error: error.message,
     });
   }
 };
 
-const makeAdmin = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const filter = { _id: id };
-
-    const result = makeAdminService(filter);
-    res.status(200).json({
-      status: 'Success',
-      message: 'Create admin successfully',
-      data: result,
-    });
-  } catch (error) {
-    res.status(400).json({
-      status: 'Fail',
-      message: "Couldn't make admin successfully",
-      error: error.message,
-    });
-    console.log(error, 'error');
-  }
-};
 const deleteUser = async (req, res) => {
   try {
     const { id } = req.params;
@@ -73,30 +61,24 @@ const deleteUser = async (req, res) => {
   }
 };
 
-const getAllUsers = async (req, res, next) => {
+const makeAdmin = async (req, res) => {
   try {
-    const filters = pick(req.query, [
-      'searchTerm',
-      'email',
-      'firstName',
-      'lastName',
-    ]);
+    const { id } = req.params;
+    const filter = { _id: id };
 
-    const paginationOptions = pick(req.query, paginationFields);
-
-    const users = await getAllUsersService(filters, paginationOptions);
+    const result = makeAdminService(filter);
     res.status(200).json({
       status: 'Success',
-      message: 'Users find Successfully',
-      meta: users.meta,
-      data: users.data,
+      message: 'Make Admin successfully',
+      data: result,
     });
   } catch (error) {
     res.status(400).json({
       status: 'Fail',
-      message: "Users couldn't found Successfully",
+      message: "Couldn't make admin successfully",
       error: error.message,
     });
+    console.log(error, 'error');
   }
 };
 
@@ -144,7 +126,6 @@ const getAdmin = async (req, res, next) => {
 
 module.exports.adminController = {
   makeAdmin,
-  getAllUser,
   deleteUser,
   getAllUsers,
   updateUserRole,
