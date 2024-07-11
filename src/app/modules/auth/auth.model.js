@@ -29,12 +29,6 @@ const UserSchema = new mongoose.Schema({
       ref: 'Notes',
     },
   ],
-  llamaAi: [
-    {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'llamaAi',
-    },
-  ],
   llamaAiSessions: [
     { type: mongoose.Schema.Types.ObjectId, ref: 'LlamaAiSession' },
   ],

@@ -6,8 +6,6 @@ const mongoose = require('mongoose');
 const LlamaAiSession = require('./llamaAiSession.model');
 const { generateSessionId } = require('./llamaAi.utils');
 
-
-
 module.exports.OllamaAiGetResponseService = async data => {
   const url = 'http://localhost:11434/api/generate';
   const question = data.prompt;
@@ -89,12 +87,28 @@ module.exports.OllamaAiGetResponseService = async data => {
   }
 };
 
-module.exports.getAiResponsesBySession = async sessionId => {
-  const sessionData = await LlamaAiSession.findOne({
-    sessionId,
-  }).populate({
-    path: 'user',
-    select: 'email',
+// module.exports.getAiResponsesBySession = async sessionId => {
+//   const sessionData = await LlamaAiSession.findOne({
+//     sessionId,
+//   }).populate({
+//     path: 'user',
+//     select: 'email',
+//   });
+//   if (!sessionData) {
+//     return {
+//       statusCode: httpStatus.NOT_FOUND,
+//       success: false,
+//       message: 'Session not found',
+//     };
+//   }
+//   return sessionData;
+// };
+
+module.exports.getAiResponsesBySession = async userId => {
+  const sessionData = await UserModel.findOne({
+    _id: userId,
+  }).select("email profile").populate({
+    path: 'llamaAiSessions',
   });
   if (!sessionData) {
     return {
@@ -107,7 +121,6 @@ module.exports.getAiResponsesBySession = async sessionId => {
 };
 
 exports.deleteOneLlamaAiSession = async sessionId => {
-  
   const userData = await LlamaAiSession.findOne({
     _id: sessionId,
   });
@@ -201,5 +214,3 @@ exports.deleteAllAiResponsesService = async userId => {
     };
   }
 };
-
-

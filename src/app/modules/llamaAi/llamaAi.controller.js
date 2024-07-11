@@ -32,10 +32,10 @@ exports.OllamaAiGetResponse = catchAsync(async (req, res) => {
 
 exports.OllamaAiGetResponseFromDb = catchAsync(async (req, res) => {
 
-    const session = req.params?.sessionId;
-    console.log(session,'session')
+    const id = req.params?.userId;
+    console.log(id,'session')
  
-    const responseData = await getAiResponsesBySession(session);
+    const responseData = await getAiResponsesBySession(id);
 
     sendResponse(res, {
         statusCode: httpStatus.OK,

@@ -8,7 +8,7 @@ router
   .delete(ollamaController.deleteOneAiResponse);
 
 router
-  .route('/get-response-from-db/:sessionId')
+  .route('/get-response-from-db/:userId')
   .get(ollamaController.OllamaAiGetResponseFromDb);
 
 router
