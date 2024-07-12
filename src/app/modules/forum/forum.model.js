@@ -76,6 +76,6 @@ const forumSchema = mongoose.Schema(
   },
 );
 
-const Forum = mongoose.model('Forum', forumSchema);
+const Forum = mongoose.model('Forum', forumSchema,"Blogs");
 
 module.exports = Forum;

@@ -27,7 +27,7 @@ const moduleRoutes = [
     route: adminRoute,
   },
   {
-    path: '/forum',
+    path: '/blog',
     route: forumRoute,
   },
   {

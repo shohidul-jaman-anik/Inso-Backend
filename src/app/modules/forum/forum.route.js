@@ -27,7 +27,7 @@ router.route("/")
 
 router.route("/blog-suggestion/:suggestion").get(forumController.getForumSuggestion)
 
-router.route("/userForumActivity").post(commentController.addUserForumActivity);
+router.route("/user-forum-activity").post(commentController.addUserForumActivity);
 
 
 module.exports = router;
