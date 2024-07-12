@@ -133,7 +133,7 @@ app.get('/', (req, res) => {
   });
 });
 
-
+// "type": "module",
 
 
 app.listen(port, () => {

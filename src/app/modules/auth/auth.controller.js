@@ -1,7 +1,10 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const otpGenerator = require('otp-generator');
-const { getAllUsersService, deleteUserAccountService } = require('./auth.service');
+const {
+  getAllUsersService,
+  deleteUserAccountService,
+} = require('./auth.service');
 const UserModel = require('./auth.model');
 // const pick = require("../../middlewares/other/pick");
 
@@ -14,19 +17,13 @@ const httpStatus = require('http-status');
 const UserValidationSchema = require('./auth.validation');
 // const { sendMailWithGmail } = require("../../middlewares/sendEmail/verifyRegisterEmail");
 
-
-
-
-
-
-
 const formData = require('form-data');
 const Mailgun = require('mailgun.js');
 const mailgun = new Mailgun(formData);
-const mg = mailgun.client({ username: 'api', key: '6610efd05995e982b77f52568f379084-fe9cf0a8-05a394cc' });
-
-
-
+const mg = mailgun.client({
+  username: 'api',
+  key: '6610efd05995e982b77f52568f379084-fe9cf0a8-05a394cc',
+});
 
 const ProtectCommonRoute = async (req, res, next) => {
   const authHeader = req.headers.authorization;
@@ -76,7 +73,6 @@ const verifyAdmin = async (req, res, next) => {
   });
 };
 
-
 const register = async (req, res, next) => {
   try {
     const { password, confirmPassword, email, profile } = req.body;
@@ -95,11 +91,12 @@ const register = async (req, res, next) => {
       });
     }
 
-
     // console.log(data, 'register dataaa');
     const existingEmail = await UserModel.findOne({ email });
     if (existingEmail) {
-      return res.status(httpStatus.CONFLICT).send({ error: 'Email already exists!' });
+      return res
+        .status(httpStatus.CONFLICT)
+        .send({ error: 'Email already exists!' });
     }
 
     if (password) {
@@ -108,7 +105,9 @@ const register = async (req, res, next) => {
       const user = await UserModel.create({
         email,
         password: hashedPassword,
-        profile: profile || 'https://rental-home.nyc3.cdn.digitaloceanspaces.com/INSO-AI/Profile/profile.jpg',
+        profile:
+          profile ||
+          'https://rental-home.nyc3.cdn.digitaloceanspaces.com/INSO-AI/Profile/profile.jpg',
       });
       try {
         const token = user.generateConfirmationToken();
@@ -134,8 +133,6 @@ const register = async (req, res, next) => {
         // };
 
         // await sendMailForRegisterWithGmail(mailData);
-
-
 
         return res.status(201).json({
           status: httpStatus.CREATED,
@@ -288,7 +285,7 @@ const getAllUsers = async (req, res, next) => {
 };
 const deleteUserAccount = async (req, res, next) => {
   try {
-    const userId = req.params?.id
+    const userId = req.params?.id;
 
     const users = await deleteUserAccountService(userId);
     res.status(200).json({
@@ -308,28 +305,38 @@ const deleteUserAccount = async (req, res, next) => {
 
 async function updateUser(req, res) {
   try {
-    // const id = req.query.id;
     const userId = req.params?.userId;
-    console.log(userId, 'userId');
+    if (!userId) {
+      return res.status(400).send({ error: 'User ID is required.' });
+    }
+    const user = UserModel.findOne({ _id: userId });
 
-    if (userId) {
-      const body = req.body;
+    if (!user) {
+      return res
+        .status(httpStatus.NOT_FOUND)
+        .send({ error: 'User not found.' });
+    }
 
-      // update the data
-      const result = await UserModel.updateOne({ _id: userId }, body);
-      console.log(result, 'resultttttt');
-      if (result.modifiedCount > 0) {
-        return res.status(201).send({ message: 'Record Updated...!' });
-      } else {
-        return res
-          .status(404)
-          .send({ error: 'User Not Found or No Changes Made...!' });
-      }
+    const { email, password, ...body } = req.body; // Exclude email and password from the update
+
+    if (Object.keys(body).length === 0) {
+      return res.status(400).send({ error: 'No valid fields to update.' });
+    }
+
+    // Update the data
+    const result = await UserModel.updateOne({ _id: userId }, body);
+    console.log(result, 'result');
+
+    if (result.modifiedCount ===1) {
+      return res.status(200).send({ message: 'Record Updated...!' });
     } else {
-      return res.status(401).send({ error: 'User Not Found...!' });
+      return res
+        .status(404)
+        .send({ error: 'User Not Found or No Changes Made...!' });
     }
   } catch (error) {
-    return res.status(401).send({ error });
+    console.error('Error updating user:', error);
+    return res.status(500).send({ error: 'Internal Server Error.' });
   }
 }
 
@@ -398,18 +405,15 @@ const resetPassword = async (req, res) => {
   }
 };
 
-
-
-
-
 const sendMailWithMailGun = async () => {
-  mg.messages.create('sandbox87fb23991eee418096cb0d2917903016.mailgun.org', {
-    from: "anik561460@gmail.com",
-    to: ["anikh499@gmail.com"],
-    subject: "Hello",
-    text: "Testing some Mailgun awesomeness!",
-    html: "<h1>Testing some Mailgun awesomeness!</h1>"
-  })
+  mg.messages
+    .create('sandbox87fb23991eee418096cb0d2917903016.mailgun.org', {
+      from: 'anik561460@gmail.com',
+      to: ['anikh499@gmail.com'],
+      subject: 'Hello',
+      text: 'Testing some Mailgun awesomeness!',
+      html: '<h1>Testing some Mailgun awesomeness!</h1>',
+    })
     .then(msg => console.log(msg)) // logs response data
     .catch(err => console.log(err)); // logs any error
 };
@@ -428,5 +432,5 @@ module.exports.authController = {
   crateResetSession,
   resetPassword,
   deleteUserAccount,
-  sendMailWithMailGun
+  sendMailWithMailGun,
 };

@@ -26,7 +26,7 @@ router.route('/send-mail').post(authController.sendMailWithMailGun) // Send mail
 router.route('/createResetSession').get(authController.crateResetSession) // reset all the variable
 
 
-router.route('/updateUser/:userId').put(authController.updateUser) // is to use update user profile
+router.route('/update-user/:userId').put(authController.updateUser) // is to use update user profile
 router.route('/delete-account/:id').delete(authController.deleteUserAccount) // use to delete account
 router.route('/resetPassworad').put(authController.resetPassword) // use to reset password
 

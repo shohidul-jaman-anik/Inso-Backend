@@ -1,3 +1,4 @@
+const httpStatus = require('http-status');
 const pick = require('../../middlewares/other/pick');
 const { paginationFields } = require('./admin.constant');
 const {
@@ -6,7 +7,10 @@ const {
   updateUserRoleService,
   getAllUsersService,
   makeAdminService,
+  getUserStatisticsByMonthService,
 } = require('./admin.service');
+const { catchAsync } = require('../../../shared/catchAsync');
+const { sendResponse } = require('../../../shared/sendResponse');
 
 const getAllUsers = async (req, res, next) => {
   try {
@@ -124,10 +128,21 @@ const getAdmin = async (req, res, next) => {
   }
 };
 
+const getUserStatisticsByMonth = catchAsync(async (req, res) => {
+  const result = await getUserStatisticsByMonthService();
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Get User Statistics Successfully',
+    data: result,
+  });
+});
+
 module.exports.adminController = {
   makeAdmin,
   deleteUser,
   getAllUsers,
   updateUserRole,
   getAdmin,
+  getUserStatisticsByMonth,
 };

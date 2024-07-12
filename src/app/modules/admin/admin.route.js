@@ -17,4 +17,7 @@ router
 router.route('/admin/:email').get(adminController.getAdmin);
 
 
+router.route('/statistics').get(adminController.getUserStatisticsByMonth);
+
+
 module.exports = router;

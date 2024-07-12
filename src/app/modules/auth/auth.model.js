@@ -3,6 +3,10 @@ const crypto = require('crypto');
 const emailValidator = require('email-validator');
 const UserSchema = new mongoose.Schema(
   {
+    firstName: String,
+    lastName: String,
+    username: String,
+    phone: String,
     email: {
       type: String,
       required: [true, 'Please provide a unique email'],
