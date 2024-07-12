@@ -5,7 +5,7 @@ const limiter = require('../../middlewares/rateLimit/authLimiter')
 const UserValidationSchema = require("./auth.validation")
 const { validateRequest } = require("../../middlewares/validateRequest/validateRequest")
 
-
+router.route('/user/:userId').get(authController.getUser) // user with id
 
 // router.route('/register').post(authController.register)// Register user
 router.route('/register').post(limiter.authLimiter, validateRequest(UserValidationSchema), authController.register)// Register user
@@ -19,7 +19,7 @@ router.route('/login').post( authController.login) // login in app
 
 
 router.route('/allUser').get(authController.getAllUsers) // get all user 
-router.route('/user/:email').get(authController.getUser) // user with email 
+
 // router.route('/generateOTP').get(Auth.localVariables, authController.generateOTP) // generate random OTP 
 // router.route('/verifyOTP').get(authController.verifyOTP) // verify generate OTP
 router.route('/send-mail').post(authController.sendMailWithMailGun) // Send mail

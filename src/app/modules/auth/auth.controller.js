@@ -192,21 +192,21 @@ const login = async (req, res, next) => {
 
 const getUser = async (req, res, next) => {
   try {
-    const userEmail = req.params?.email;
-    console.log(userEmail, 'userEmail');
+    const userId = req.params?.userId;
+    console.log(userId, 'userId');
 
-    if (!userEmail) {
-      return res.status(501).send({ error: 'Invalid Email' });
+    if (!userId) {
+      return res.status(501).send({ error: 'Require Id' });
     }
 
-    const user = await UserModel.findOne({ email: userEmail });
+    const user = await UserModel.findOne({ _id: userId });
 
     if (!user) {
-      return res.status(501).send({ error: "Couldn't Find the User" });
+      return res.status(httpStatus.NOT_FOUND).send({ error: "Couldn't Find the User" });
     }
 
     // Remove password from user
-    const { password, ...rest } = Object.assign({}, user.toJSON());
+    const {llamaAiSessions,notes, password, ...rest } = Object.assign({}, user.toJSON());
 
     return res.status(201).send(rest);
   } catch (error) {
