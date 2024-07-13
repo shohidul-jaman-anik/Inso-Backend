@@ -6,19 +6,16 @@ const {
   deleteUserAccountService,
 } = require('./auth.service');
 const UserModel = require('./auth.model');
-// const pick = require("../../middlewares/other/pick");
-
+const mongoose = require('mongoose');
 const pick = require('../../middlewares/other/pick');
-// const {
-//   sendMailForRegisterWithGmail,
-// } = require('../../middlewares/sendEmail/verifyRegisterEmail');
 const config = require('../../../../config');
 const httpStatus = require('http-status');
-const UserValidationSchema = require('./auth.validation');
 const {
   sendMailWithMailGun,
 } = require('../../middlewares/sendEmail/sendMailWithMailGun');
-// const { sendMailWithGmail } = require("../../middlewares/sendEmail/verifyRegisterEmail");
+const {
+  sendMailWithGmail,
+} = require('../../middlewares/sendEmail/verifyRegisterEmail');
 const formData = require('form-data');
 const Mailgun = require('mailgun.js');
 const mailgun = new Mailgun(formData);
@@ -72,26 +69,16 @@ const verifyAdmin = async (req, res, next) => {
 };
 
 const register = async (req, res, next) => {
+  const session = await mongoose.startSession();
+  session.startTransaction();
+
   try {
     const { password, confirmPassword, email, profile } = req.body;
 
-    // Validate request body against schema
-    const parsedBody = UserValidationSchema.safeParse(req);
-    // const data = req.body;
-    if (!parsedBody.success) {
-      return res.status(400).json({
-        status: false,
-        message: 'Validation error',
-        errorMessages: parsedBody.error.issues.map(issue => ({
-          path: issue.path,
-          message: issue.message,
-        })),
-      });
-    }
-
-    // console.log(data, 'register dataaa');
-    const existingEmail = await UserModel.findOne({ email });
+    const existingEmail = await UserModel.findOne({ email }).session(session);
     if (existingEmail) {
+      await session.abortTransaction();
+      session.endSession();
       return res
         .status(httpStatus.CONFLICT)
         .send({ error: 'Email already exists!' });
@@ -100,54 +87,127 @@ const register = async (req, res, next) => {
     if (password) {
       const hashedPassword = await bcrypt.hash(password, 10);
 
-      const user = await UserModel.create({
-        email,
-        password: hashedPassword,
-        profile:
-          profile ||
-          'https://rental-home.nyc3.cdn.digitaloceanspaces.com/INSO-AI/Profile/profile.jpg',
+      const user = await UserModel.create(
+        [
+          {
+            email,
+            password: hashedPassword,
+            profile:
+              profile ||
+              'https://rental-home.nyc3.cdn.digitaloceanspaces.com/INSO-AI/Profile/profile.jpg',
+          },
+        ],
+        { session },
+      );
+
+      const token = user[0].generateConfirmationToken();
+      await user[0].save({ session, validateBeforeSave: false });
+
+      const mailData = {
+        userEmail: email,
+        sub: 'Verify Your Account',
+        message: `<div style="font-family: 'Arial', sans-serif; padding: 20px; background-color: #f4f4f4;">
+                    <div style="max-width: 1050px;  background-color: #ffffff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+                      <h2 style="color: #333333;">Email Verification</h2>
+                      <p style="color: #666666; font-size: 18px;">Dear user,</p>
+                      <p style="color: #666666; font-size: 18px;">Thank you for signing up on Inso Ai! To complete your registration, please click the link below to verify your email address:</p>
+                      <button  style="margin-bottom: 20px; background-color: #242C36; color: #FFFFFF; border: none; display: inline-block; border-radius: 8px; transition: background-color 0.3s; padding: 8px 15px; cursor: pointer;  text-align: center; ">
+                      <a href="${config.confirm_reg_email}/${token}" style="text-decoration: none; color: #FFFFFF; font-size: 18px;">Verify Email</a>
+                      </button>
+                      <p style="color: #666666; font-size: 18px;">If you didn't sign up for our service, you can ignore this email.</p>
+                    </div>
+                    <p style="color: #999999; margin-top: 20px;">This email was sent by Inso Ai.</p>
+                  </div>`,
+      };
+
+      // Sending email and handling success or failure
+      await sendMailWithMailGun(mailData);
+
+      // Commit transaction if everything succeeds
+      await session.commitTransaction();
+      session.endSession();
+
+      return res.status(httpStatus.CREATED).json({
+        status: httpStatus.CREATED,
+        message: 'Please verify your E-mail.',
       });
-      try {
-        const token = user.generateConfirmationToken();
-        await user.save({ validateBeforeSave: false });
-
-        // const mailData = {
-        //   userEmail: email,
-        //   sub: 'Verify your Account',
-        //   message: `<div style="font-family: 'Arial', sans-serif; padding: 20px; background-color: #f4f4f4;">
-        //       <div style="max-width: 1050px;  background-color: #ffffff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
-        //         <h2 style="color: #333333;">Email Verification</h2>
-        //         <p style="color: #666666; font-size: 18px;">Dear user,</p>
-        //         <p style="color: #666666; font-size: 18px;">Thank you for signing up on Inso Ai! To complete your registration, please click the link below to verify your email address:</p>
-
-        //         <button  style="margin-bottom: 20px; background-color: #242C36; color: #FFFFFF; border: none; display: inline-block; border-radius: 8px; transition: background-color 0.3s; padding: 8px 15px; cursor: pointer;  text-align: center; ">
-        //         <a href="${config.confirm_reg_email}/${token}" style="text-decoration: none; color: #FFFFFF; font-size: 18px;">Verify Email</a>
-        //         </button>
-
-        //         <p style="color: #666666; font-size: 18px;">If you didn't sign up for our service, you can ignore this email.</p>
-        //       </div>
-        //       <p style="color: #999999; margin-top: 20px;">This email was sent by Inso Ai.</p>
-        //     </div>`,
-        // };
-
-        // await sendMailWithMailGun(mailData);
-
-        return res.status(201).json({
-          status: httpStatus.CREATED,
-          message: 'Please verify your E-mail.',
-        });
-      } catch (error) {
-        return res.status(500).json({
-          status: 'Fail',
-          message: "Couldn't register Successfully",
-          error: error.message,
-        });
-      }
     }
   } catch (error) {
-    return res.status(500).send(error);
+    // Roll back transaction on error
+    await session.abortTransaction();
+    session.endSession();
+    console.error(error);
+    return res.status(500).json({
+      status: 'Fail',
+      message: "Couldn't register successfully",
+      error: error.message,
+    });
   }
 };
+
+// const register = async (req, res, next) => {
+//   try {
+//     const { password, confirmPassword, email, profile } = req.body;
+
+//     // console.log(data, 'register dataaa');
+//     const existingEmail = await UserModel.findOne({ email });
+//     if (existingEmail) {
+//       return res
+//         .status(httpStatus.CONFLICT)
+//         .send({ error: 'Email already exists!' });
+//     }
+
+//     if (password) {
+//       const hashedPassword = await bcrypt.hash(password, 10);
+
+//       const user = await UserModel.create({
+//         email,
+//         password: hashedPassword,
+//         profile:
+//           profile ||
+//           'https://rental-home.nyc3.cdn.digitaloceanspaces.com/INSO-AI/Profile/profile.jpg',
+//       });
+//       try {
+//         const token = user.generateConfirmationToken();
+//         await user.save({ validateBeforeSave: false });
+
+//         const mailData = {
+//           userEmail: email,
+//           sub: 'Verify Your Account',
+//           message: `<div style="font-family: 'Arial', sans-serif; padding: 20px; background-color: #f4f4f4;">
+//               <div style="max-width: 1050px;  background-color: #ffffff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+//                 <h2 style="color: #333333;">Email Verification</h2>
+//                 <p style="color: #666666; font-size: 18px;">Dear user,</p>
+//                 <p style="color: #666666; font-size: 18px;">Thank you for signing up on Inso Ai! To complete your registration, please click the link below to verify your email address:</p>
+
+//                 <button  style="margin-bottom: 20px; background-color: #242C36; color: #FFFFFF; border: none; display: inline-block; border-radius: 8px; transition: background-color 0.3s; padding: 8px 15px; cursor: pointer;  text-align: center; ">
+//                 <a href="${config.confirm_reg_email}/${token}" style="text-decoration: none; color: #FFFFFF; font-size: 18px;">Verify Email</a>
+//                 </button>
+
+//                 <p style="color: #666666; font-size: 18px;">If you didn't sign up for our service, you can ignore this email.</p>
+//               </div>
+//               <p style="color: #999999; margin-top: 20px;">This email was sent by Inso Ai.</p>
+//             </div>`,
+//         };
+
+//         await sendMailWithMailGun(mailData);
+
+//         return res.status(201).json({
+//           status: httpStatus.CREATED,
+//           message: 'Please verify your E-mail.',
+//         });
+//       } catch (error) {
+//         return res.status(500).json({
+//           status: 'Fail',
+//           message: "Couldn't register Successfully",
+//           error: error.message,
+//         });
+//       }
+//     }
+//   } catch (error) {
+//     return res.status(500).send(error);
+//   }
+// };
 
 const login = async (req, res, next) => {
   // console.log(req.body, 'data login');
@@ -316,6 +376,7 @@ const getAllUsers = async (req, res, next) => {
     });
   }
 };
+
 const deleteUserAccount = async (req, res, next) => {
   try {
     const userId = req.params?.id;
@@ -401,16 +462,20 @@ const crateResetSession = async (req, res) => {
 
 const mg = mailgun.client({
   username: 'api',
-  key: `9adbe64346cb4ce20780c4257ff181d0-8a084751-73aacdd2`,
+  key: `${config.mailgun_key}`,
 });
 
 const sendMailWithMailGunController = async (req, res) => {
   try {
-    const result = await mg.messages.create('mail.insoai.com', {
-      from: 'rana561460@gmail.com',
-      to: ['mm@accesseconomy.com'],
+    const result = await mg.messages.create(config.mailgun_domain, {
+      from: config.mailgun_from,
+      to: [
+        'anikh499@gmail.com',
+        'anik561460@gmail.com',
+        'rana286090@gmail.com ',
+      ],
       subject: 'Verify Email',
-      text: 'Testing some Mailgun awesomeness!',
+      // text: 'Testing some Mailgun awesomeness!',
       html: '<h1>Testing some Mailgun awesomeness!</h1>',
     });
     res.status(201).send(result);

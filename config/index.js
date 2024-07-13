@@ -20,7 +20,7 @@ module.exports = {
   livekit_secret_key: process.env.LIVEKIT_SECRET_KEY,
   mailgun_domain: process.env.MAILGUN_DOMAIN,
   mailgun_key: process.env.MAILGUN_KEY,
-  mailgun_to: process.env.MAILGUN_TO,
+  mailgun_from: process.env.MAILGUN_FROM,
 
   // stripe_secret_key: process.env.STRIPE_SECRET_KEY
 };
