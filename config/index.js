@@ -17,6 +17,10 @@ module.exports = {
   access_token: process.env.ACCESS_TOKEN,
   confirm_reg_email: process.env.CONFIRM_REG_EMAIL,
   livekit_api_key: process.env.LIVEKIT_API_KEY,
-  livekit_secret_key: process.env.LIVEKIT_SECRET_KEY
+  livekit_secret_key: process.env.LIVEKIT_SECRET_KEY,
+  mailgun_domain: process.env.MAILGUN_DOMAIN,
+  mailgun_key: process.env.MAILGUN_KEY,
+  mailgun_to: process.env.MAILGUN_TO,
+
   // stripe_secret_key: process.env.STRIPE_SECRET_KEY
 };

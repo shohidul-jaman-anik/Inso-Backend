@@ -1,45 +1,39 @@
-
-
 const formData = require('form-data');
 const Mailgun = require('mailgun.js');
+const config = require('../../../../config');
 const mailgun = new Mailgun(formData);
-const mg = mailgun.client({username: 'api', key:  '6610efd05995e982b77f52568f379084-fe9cf0a8-05a394cc'});
+const mg = mailgun.client({ username: 'api', key: `${config.mailgun_key}` });
 
-// mg.messages.create('sandbox87fb23991eee418096cb0d2917903016.mailgun.org', {
-// 	from: "anik561460@gmail.com",
-// 	to: ["anikh499@gmail.com"],
-// 	subject: "Hello",
-// 	text: "Testing some Mailgun awesomeness!",
-// 	html: "<h1>Testing some Mailgun awesomeness!</h1>"
-// })
-// .then(msg => console.log(msg)) // logs response data
-// .catch(err => console.log(err)); // logs any error
-
-
-module.exports.sendMailWithMailGun = async () => {
-	mg.messages.create('sandbox87fb23991eee418096cb0d2917903016.mailgun.org', {
-		from: "anik561460@gmail.com",
-		to: ["anikh499@gmail.com"],
-		subject: "Hello",
-		text: "Testing some Mailgun awesomeness!",
-		html: "<h1>Testing some Mailgun awesomeness!</h1>"
-	})
-	.then(msg => console.log(msg)) // logs response data
-	.catch(err => console.log(err)); // logs any error
+module.exports.sendMailWithMailGun = async  => {
+//   const { sub, message, userEmail } = mailData;
+//   console.log(sub, userEmail, 'testttttttttt');
+conosle.log(config.mailgun_domain,'config.mailgun_domain}')
+  mg.messages
+    .create(`${config.mailgun_domain}`, {
+      //   from: userEmail,
+      //   to: `${config.mailgun_to}`,
+      //   subject: sub,
+      //   html: message,
+      from: 'anik561460@gmail.com',
+      to: ['mm@accesseconomy.com'],
+      subject: 'Testing Email',
+      html:`
+        <html>
+          <head>
+            <style>
+              body { font-family: Arial, sans-serif; }
+              h1 { color: #333; }
+              p { font-size: 14px; }
+            </style>
+          </head>
+          <body>
+            <h1>Testing some Mailgun awesomeness!</h1>
+            <p>This is a test email sent via Mailgun.</p>
+            <p>Thank you for reading!</p>
+          </body>
+        </html>
+      `
+    })
+    .then(msg => console.log(msg)) // logs response data
+    .catch(err => console.log(err)); // logs any error
 };
-  
-
-// var api_key = 'pubkey-cc7ed1d27b1061bc97fe2970ac230080';
-// var domain = 'sandbox09963a2277214188b8d129bbc5d10ecb.mailgun.org';
-// var mailgun = require('mailgun-js')({apiKey: api_key, domain: domain});
- 
-// var data = {
-//   from: 'Excited User <me@samples.mailgun.org>',
-//   to: 'anik561460@mail.com',
-//   subject: 'Hello world!',
-//   text: 'Testing some Mailgun awesomeness!'
-// };
- 
-// mailgun.messages().send(data, function (error, body) {
-//   console.log(body);
-// });

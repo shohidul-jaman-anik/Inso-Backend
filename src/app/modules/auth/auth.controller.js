@@ -9,21 +9,19 @@ const UserModel = require('./auth.model');
 // const pick = require("../../middlewares/other/pick");
 
 const pick = require('../../middlewares/other/pick');
-const {
-  sendMailForRegisterWithGmail,
-} = require('../../middlewares/sendEmail/verifyRegisterEmail');
+// const {
+//   sendMailForRegisterWithGmail,
+// } = require('../../middlewares/sendEmail/verifyRegisterEmail');
 const config = require('../../../../config');
 const httpStatus = require('http-status');
 const UserValidationSchema = require('./auth.validation');
+const {
+  sendMailWithMailGun,
+} = require('../../middlewares/sendEmail/sendMailWithMailGun');
 // const { sendMailWithGmail } = require("../../middlewares/sendEmail/verifyRegisterEmail");
-
 const formData = require('form-data');
 const Mailgun = require('mailgun.js');
 const mailgun = new Mailgun(formData);
-const mg = mailgun.client({
-  username: 'api',
-  key: '6610efd05995e982b77f52568f379084-fe9cf0a8-05a394cc',
-});
 
 const ProtectCommonRoute = async (req, res, next) => {
   const authHeader = req.headers.authorization;
@@ -114,9 +112,9 @@ const register = async (req, res, next) => {
         await user.save({ validateBeforeSave: false });
 
         // const mailData = {
-        //   to: email,
-        //   subject: 'Verify your Account',
-        //   text: `<div style="font-family: 'Arial', sans-serif; padding: 20px; background-color: #f4f4f4;">
+        //   userEmail: email,
+        //   sub: 'Verify your Account',
+        //   message: `<div style="font-family: 'Arial', sans-serif; padding: 20px; background-color: #f4f4f4;">
         //       <div style="max-width: 1050px;  background-color: #ffffff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
         //         <h2 style="color: #333333;">Email Verification</h2>
         //         <p style="color: #666666; font-size: 18px;">Dear user,</p>
@@ -132,11 +130,11 @@ const register = async (req, res, next) => {
         //     </div>`,
         // };
 
-        // await sendMailForRegisterWithGmail(mailData);
+        // await sendMailWithMailGun(mailData);
 
         return res.status(201).json({
           status: httpStatus.CREATED,
-          message: 'Registration successful. Please verify your email.',
+          message: 'Please verify your E-mail.',
         });
       } catch (error) {
         return res.status(500).json({
@@ -190,6 +188,36 @@ const login = async (req, res, next) => {
   }
 };
 
+const getUserByEmail = async (req, res, next) => {
+  try {
+    const userEmail = req.params?.userEmail;
+    console.log(userEmail, 'userId');
+
+    if (!userEmail) {
+      return res.status(501).send({ error: 'Require Id' });
+    }
+
+    const user = await UserModel.findOne({ email: userEmail });
+
+    if (!user) {
+      return res
+        .status(httpStatus.NOT_FOUND)
+        .send({ error: "Couldn't Find the User" });
+    }
+
+    // Remove password from user
+    const { llamaAiSessions, notes, password, ...rest } = Object.assign(
+      {},
+      user.toJSON(),
+    );
+
+    return res.status(201).send(rest);
+  } catch (error) {
+    console.error(error); // Log the error for debugging purposes
+    return res.status(404).send({ error: 'Cannot Find User Data' });
+  }
+};
+
 const getUser = async (req, res, next) => {
   try {
     const userId = req.params?.userId;
@@ -202,11 +230,16 @@ const getUser = async (req, res, next) => {
     const user = await UserModel.findOne({ _id: userId });
 
     if (!user) {
-      return res.status(httpStatus.NOT_FOUND).send({ error: "Couldn't Find the User" });
+      return res
+        .status(httpStatus.NOT_FOUND)
+        .send({ error: "Couldn't Find the User" });
     }
 
     // Remove password from user
-    const {llamaAiSessions,notes, password, ...rest } = Object.assign({}, user.toJSON());
+    const { llamaAiSessions, notes, password, ...rest } = Object.assign(
+      {},
+      user.toJSON(),
+    );
 
     return res.status(201).send(rest);
   } catch (error) {
@@ -327,7 +360,7 @@ async function updateUser(req, res) {
     const result = await UserModel.updateOne({ _id: userId }, body);
     console.log(result, 'result');
 
-    if (result.modifiedCount ===1) {
+    if (result.modifiedCount === 1) {
       return res.status(200).send({ message: 'Record Updated...!' });
     } else {
       return res
@@ -364,6 +397,27 @@ const crateResetSession = async (req, res) => {
     return res.status(201).send({ flag: req.app.locals.resetSession });
   }
   return res.status(440).send({ error: 'Session expired!' });
+};
+
+const mg = mailgun.client({
+  username: 'api',
+  key: `9adbe64346cb4ce20780c4257ff181d0-8a084751-73aacdd2`,
+});
+
+const sendMailWithMailGunController = async (req, res) => {
+  try {
+    const result = await mg.messages.create('mail.insoai.com', {
+      from: 'rana561460@gmail.com',
+      to: ['mm@accesseconomy.com'],
+      subject: 'Verify Email',
+      text: 'Testing some Mailgun awesomeness!',
+      html: '<h1>Testing some Mailgun awesomeness!</h1>',
+    });
+    res.status(201).send(result);
+    console.log(result); // logs response data
+  } catch (error) {
+    console.error(error); // logs any error
+  }
 };
 
 const resetPassword = async (req, res) => {
@@ -405,19 +459,6 @@ const resetPassword = async (req, res) => {
   }
 };
 
-const sendMailWithMailGun = async () => {
-  mg.messages
-    .create('sandbox87fb23991eee418096cb0d2917903016.mailgun.org', {
-      from: 'anik561460@gmail.com',
-      to: ['anikh499@gmail.com'],
-      subject: 'Hello',
-      text: 'Testing some Mailgun awesomeness!',
-      html: '<h1>Testing some Mailgun awesomeness!</h1>',
-    })
-    .then(msg => console.log(msg)) // logs response data
-    .catch(err => console.log(err)); // logs any error
-};
-
 module.exports.authController = {
   ProtectCommonRoute,
   verifyAdmin,
@@ -425,6 +466,7 @@ module.exports.authController = {
   login,
   confirmEmail,
   getUser,
+  getUserByEmail,
   getAllUsers,
   updateUser,
   generateOTP,
@@ -432,5 +474,5 @@ module.exports.authController = {
   crateResetSession,
   resetPassword,
   deleteUserAccount,
-  sendMailWithMailGun,
+  sendMailWithMailGunController,
 };
