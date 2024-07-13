@@ -112,7 +112,7 @@ const register = async (req, res, next) => {
                       <p style="color: #666666; font-size: 18px;">Dear user,</p>
                       <p style="color: #666666; font-size: 18px;">Thank you for signing up on Inso Ai! To complete your registration, please click the link below to verify your email address:</p>
                       <button  style="margin-bottom: 20px; background-color: #242C36; color: #FFFFFF; border: none; display: inline-block; border-radius: 8px; transition: background-color 0.3s; padding: 8px 15px; cursor: pointer;  text-align: center; ">
-                      <a href="${config.confirm_reg_email}/${token}" style="text-decoration: none; color: #FFFFFF; font-size: 18px;">Verify Email</a>
+                      <a href="https://insocloud.com/api/v1/auth/register/confirmation/${token}" style="text-decoration: none; color: #FFFFFF; font-size: 18px;">Verify Email</a>
                       </button>
                       <p style="color: #666666; font-size: 18px;">If you didn't sign up for our service, you can ignore this email.</p>
                     </div>
@@ -145,69 +145,44 @@ const register = async (req, res, next) => {
   }
 };
 
-// const register = async (req, res, next) => {
-//   try {
-//     const { password, confirmPassword, email, profile } = req.body;
+const confirmEmail = async (req, res) => {
+  try {
+    const { token } = req.params;
+    console.log(token, 'tokennnnnnn');
 
-//     // console.log(data, 'register dataaa');
-//     const existingEmail = await UserModel.findOne({ email });
-//     if (existingEmail) {
-//       return res
-//         .status(httpStatus.CONFLICT)
-//         .send({ error: 'Email already exists!' });
-//     }
+    const user = await UserModel.findOne({ confirmationToken: token });
 
-//     if (password) {
-//       const hashedPassword = await bcrypt.hash(password, 10);
+    if (!user) {
+      return res.status(403).json({
+        status: 'fail',
+        error: 'Invalid token',
+      });
+    }
 
-//       const user = await UserModel.create({
-//         email,
-//         password: hashedPassword,
-//         profile:
-//           profile ||
-//           'https://rental-home.nyc3.cdn.digitaloceanspaces.com/INSO-AI/Profile/profile.jpg',
-//       });
-//       try {
-//         const token = user.generateConfirmationToken();
-//         await user.save({ validateBeforeSave: false });
+    const expired = new Date() > new Date(user.confirmationTokenExpires);
 
-//         const mailData = {
-//           userEmail: email,
-//           sub: 'Verify Your Account',
-//           message: `<div style="font-family: 'Arial', sans-serif; padding: 20px; background-color: #f4f4f4;">
-//               <div style="max-width: 1050px;  background-color: #ffffff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
-//                 <h2 style="color: #333333;">Email Verification</h2>
-//                 <p style="color: #666666; font-size: 18px;">Dear user,</p>
-//                 <p style="color: #666666; font-size: 18px;">Thank you for signing up on Inso Ai! To complete your registration, please click the link below to verify your email address:</p>
+    if (expired) {
+      return res.status(401).json({
+        status: 'fail',
+        error: 'Token expired',
+      });
+    }
 
-//                 <button  style="margin-bottom: 20px; background-color: #242C36; color: #FFFFFF; border: none; display: inline-block; border-radius: 8px; transition: background-color 0.3s; padding: 8px 15px; cursor: pointer;  text-align: center; ">
-//                 <a href="${config.confirm_reg_email}/${token}" style="text-decoration: none; color: #FFFFFF; font-size: 18px;">Verify Email</a>
-//                 </button>
+    user.role = 'user';
+    user.confirmationToken = undefined;
+    user.confirmationTokenExpires = undefined;
 
-//                 <p style="color: #666666; font-size: 18px;">If you didn't sign up for our service, you can ignore this email.</p>
-//               </div>
-//               <p style="color: #999999; margin-top: 20px;">This email was sent by Inso Ai.</p>
-//             </div>`,
-//         };
+    await user.save({ validateBeforeSave: false });
 
-//         await sendMailWithMailGun(mailData);
-
-//         return res.status(201).json({
-//           status: httpStatus.CREATED,
-//           message: 'Please verify your E-mail.',
-//         });
-//       } catch (error) {
-//         return res.status(500).json({
-//           status: 'Fail',
-//           message: "Couldn't register Successfully",
-//           error: error.message,
-//         });
-//       }
-//     }
-//   } catch (error) {
-//     return res.status(500).send(error);
-//   }
-// };
+    res.status(302).redirect('https://www.insoai.com');
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+      status: 'fail',
+      error,
+    });
+  }
+};
 
 const login = async (req, res, next) => {
   // console.log(req.body, 'data login');
@@ -305,48 +280,6 @@ const getUser = async (req, res, next) => {
   } catch (error) {
     console.error(error); // Log the error for debugging purposes
     return res.status(404).send({ error: 'Cannot Find User Data' });
-  }
-};
-
-const confirmEmail = async (req, res) => {
-  try {
-    const { token } = req.params;
-
-    const user = await UserModel.findOne({ confirmationToken: token });
-
-    if (!user) {
-      return res.status(403).json({
-        status: 'fail',
-        error: 'Invalid token',
-      });
-    }
-
-    const expired = new Date() > new Date(user.confirmationTokenExpires);
-
-    if (expired) {
-      return res.status(401).json({
-        status: 'fail',
-        error: 'Token expired',
-      });
-    }
-
-    user.role = 'user';
-    user.confirmationToken = undefined;
-    user.confirmationTokenExpires = undefined;
-
-    user.save({ validateBeforeSave: false });
-
-    res.status(200).json({
-      status: 'success',
-      message: 'Successfully activated your account.',
-      // redirectUrl: 'https://rental-home-tenant-website.vercel.app',
-    });
-  } catch (error) {
-    console.log(error);
-    res.status(500).json({
-      status: 'fail',
-      error,
-    });
   }
 };
 
