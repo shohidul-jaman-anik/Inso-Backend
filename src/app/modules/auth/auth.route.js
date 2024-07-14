@@ -24,17 +24,15 @@ router.route('/register/confirmation/:token').get(authController.confirmEmail); 
 router.route('/login').post(authController.login); // login in app
 // router.route('/login').post(limiter.authLimiter, authController.login) // login in app
 
-router.post('/forget-password', authController.forgetPassword);
-router.post('/reset-password', authController.resetPassword);
+router.route('/forget-password').post( authController.forgetPassword);
+router.route('/reset-password').post(authController.resetPassword);
 
 router.route('/allUser').get(authController.getAllUsers); // get all user
 
-// router.route('/generateOTP').get(Auth.localVariables, authController.generateOTP) // generate random OTP
-// router.route('/verifyOTP').get(authController.verifyOTP) // verify generate OTP
-router.route('/send-mail').post(authController.sendMailWithMailGunController); // Send mail
 
 router.route('/update-user/:userId').put(authController.updateUser); // is to use update user profile
+router.route('/delete-account-otp/:id').delete(authController.deleteUserAccountOTP); // use to delete account
 router.route('/delete-account/:id').delete(authController.deleteUserAccount); // use to delete account
-router.route('/resetPassworad').put(authController.resetPassword); // use to reset password
+
 
 module.exports = router;

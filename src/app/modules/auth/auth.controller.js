@@ -224,7 +224,6 @@ const login = async (req, res, next) => {
   }
 };
 
-
 const forgetPassword = async (req, res) => {
   const session = await mongoose.startSession();
   session.startTransaction();
@@ -248,7 +247,7 @@ const forgetPassword = async (req, res) => {
 
     const mailData = {
       userEmail: email,
-      subject: 'Verify Your One-Time Password (OTP)', // Clear and informative subject
+      sub: 'Verify Your One-Time Password (OTP)', // Clear and informative subject
       message: `
         <div style="max-width: 800px; font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f4; margin: auto; width: 50%;">
           <div style="max-width: 100%; background-color: #ffffff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); margin: auto; width: 90%;">
@@ -302,7 +301,7 @@ const resetPassword = async (req, res) => {
       return res.status(404).send({ error: 'You entered the wrong email' });
     }
 
-    if (user.resetPasswordOTP !== otp) {
+    if (user.resetPasswordOTP !== otp || !user.resetPasswordOTP) {
       await session.abortTransaction();
       session.endSession();
       return res.status(400).send({ error: 'Invalid OTP' });
@@ -331,7 +330,6 @@ const resetPassword = async (req, res) => {
     res.status(500).send({ error: 'An error occurred' });
   }
 };
-
 
 const getUserByEmail = async (req, res, next) => {
   try {
@@ -419,22 +417,134 @@ const getAllUsers = async (req, res, next) => {
     });
   }
 };
+const deleteUserAccountOTP = async (req, res, next) => {
+  const session = await mongoose.startSession();
+  session.startTransaction();
 
-const deleteUserAccount = async (req, res, next) => {
   try {
     const userId = req.params?.id;
 
-    const users = await deleteUserAccountService(userId);
-    res.status(200).json({
+    if (!userId) {
+      await session.abortTransaction();
+      session.endSession();
+      return res
+        .status(httpStatus.NOT_FOUND)
+        .send({ error: 'Invalid user ID' });
+    }
+
+    const user = await UserModel.findById(userId).session(session);
+
+    if (!user) {
+      await session.abortTransaction();
+      session.endSession();
+      return res.status(httpStatus.NOT_FOUND).send({ error: 'User not found' });
+    }
+
+    const OTP = await generateOTP();
+    const OTPExpiration = Date.now() + 10 * 60 * 1000; // OTP valid for 10 minutes
+
+    user.deleteAccountOTP = OTP;
+    user.deleteAccountExpires = OTPExpiration;
+    await user.save({ session });
+
+    const mailData = {
+      userEmail: user.email,
+      sub: 'Delete Account OTP',
+      message: `
+        <div style="max-width: 800px; font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f4; margin: auto; width: 50%;">
+          <div style="max-width: 100%; background-color: #ffffff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); margin: auto; width: 90%;">
+            <h2 style="color: #333333; text-align: center;">Verify Your OTP</h2>
+            <p style="color: #666666; font-size: 18px;">
+              Dear ${user.username || 'User'},
+            </p>
+            <p style="color: #666666; font-size: 18px;">
+              To proceed with deleting your account, please enter the following OTP:
+              <span style="color: #333333; font-size: 20px; font-weight: bold; text-align: center;">${OTP}</span>
+            </p>
+            <p style="color: #666666; font-size: 18px;">
+              This code is valid for 10 minutes. Please do not share it with anyone for your security.
+            </p>
+          </div>
+          <p style="color: #999999; margin-top: 20px; text-align: center;">
+            This email was sent by Inso Ai.
+          </p>
+        </div>
+      `,
+    };
+
+    await sendMailWithMailGun(mailData);
+
+    await session.commitTransaction();
+    session.endSession();
+
+    res.status(httpStatus.OK).json({
       status: 'Success',
-      message: 'Delete Account Successfully',
-      meta: users.meta,
-      data: users.data,
+      message: 'Delete account OTP sent successfully',
     });
   } catch (error) {
-    res.status(400).json({
+    await session.abortTransaction();
+    session.endSession();
+    res.status(httpStatus.INTERNAL_SERVER_ERROR).json({
       status: 'Fail',
-      message: "Couldn't delete account Successfully",
+      message: "Couldn't send delete account OTP",
+      error: error.message,
+    });
+  }
+};
+
+const deleteUserAccount = async (req, res, next) => {
+  const session = await mongoose.startSession();
+  session.startTransaction();
+
+  try {
+    const userId = req.params?.id;
+    const { otp } = req.body;
+
+    if (!userId) {
+      await session.abortTransaction();
+      session.endSession();
+      return res
+        .status(httpStatus.NOT_FOUND)
+        .send({ error: 'Invalid user ID' });
+    }
+
+    const user = await UserModel.findById(userId).session(session);
+
+    if (!userId) {
+      await session.abortTransaction();
+      session.endSession();
+      return res.status(httpStatus.NOT_FOUND).send({ error: 'User not found' });
+    }
+
+    if (user.deleteAccountOTP !== otp || !user.deleteAccountOTP) {
+      await session.abortTransaction();
+      session.endSession();
+      return res.status(httpStatus.BAD_REQUEST).send({ error: 'Invalid OTP' });
+    }
+
+    if (Date.now() > user.deleteAccountExpires) {
+      await session.abortTransaction();
+      session.endSession();
+      return res.status(httpStatus.BAD_REQUEST).send({ error: 'OTP expired' });
+    }
+
+    // Proceed with deleting the user account
+    const result = await UserModel.deleteOne({ _id: userId }).session(session);
+
+    await session.commitTransaction();
+    session.endSession();
+
+    res.status(httpStatus.OK).json({
+      status: 'Success',
+      message: 'Account deleted successfully',
+      data: result,
+    });
+  } catch (error) {
+    await session.abortTransaction();
+    session.endSession();
+    res.status(httpStatus.INTERNAL_SERVER_ERROR).json({
+      status: 'Fail',
+      message: "Couldn't delete account",
       error: error.message,
     });
   }
@@ -515,5 +625,6 @@ module.exports.authController = {
   forgetPassword,
   resetPassword,
   deleteUserAccount,
+  deleteUserAccountOTP,
   sendMailWithMailGunController,
 };
