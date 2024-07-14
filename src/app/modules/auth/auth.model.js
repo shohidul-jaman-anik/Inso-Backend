@@ -23,7 +23,7 @@ const UserSchema = new mongoose.Schema(
     role: {
       type: String,
       enum: {
-        values: ['seller', 'buyer', 'admin', 'unauthorized'],
+        values: ['user', 'buyer', 'admin', 'unauthorized'],
       },
       default: 'unauthorized',
     },

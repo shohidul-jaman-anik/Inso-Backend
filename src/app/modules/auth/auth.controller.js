@@ -268,18 +268,10 @@ const forgetPassword = async (req, res) => {
 
   await sendMailWithMailGun(mailData);
 
-  // Upon successful OTP verification:
-
-  const hashedPassword = await bcrypt.hash(password, 10);
-
-  try {
-    await UserModel.updateOne({ email: email }, { password: hashedPassword });
-
-    res.status(200).json({
-      status: 'Success',
-      message: 'Password reset successfully!',
-    });
-  } catch {}
+  res.status(200).json({
+    status: 'Success',
+    message: 'OTP sent successfully!',
+  });
 };
 
 const resetPassword = async (req, res) => {
