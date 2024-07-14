@@ -39,6 +39,8 @@ const UserSchema = new mongoose.Schema(
     ],
     confirmationToken: String,
     confirmationTokenExpires: Date,
+    resetPasswordOTP: String,
+    resetPasswordExpires: Date,
   },
   {
     timestamps: true,

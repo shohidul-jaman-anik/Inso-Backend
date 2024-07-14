@@ -1,6 +1,6 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
-const otpGenerator = require('otp-generator');
+
 const {
   getAllUsersService,
   deleteUserAccountService,
@@ -18,6 +18,7 @@ const {
 } = require('../../middlewares/sendEmail/verifyRegisterEmail');
 const formData = require('form-data');
 const Mailgun = require('mailgun.js');
+const { generateOTP } = require('./auth.utils');
 const mailgun = new Mailgun(formData);
 
 const ProtectCommonRoute = async (req, res, next) => {
@@ -106,8 +107,8 @@ const register = async (req, res, next) => {
       const mailData = {
         userEmail: email,
         sub: 'Verify Your Account',
-        message: `<div style="font-family: 'Arial', sans-serif; padding: 20px; background-color: #f4f4f4;">
-                    <div style="max-width: 1050px;  background-color: #ffffff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+        message: `<div style=" font-family: 'Arial', sans-serif; padding: 20px; background-color: #f4f4f4;  margin: auto; width: 60%;">
+                    <div style="max-width: 1050px;  background-color: #ffffff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); margin: auto; width: 90%;">
                       <h2 style="color: #333333;">Email Verification</h2>
                       <p style="color: #666666; font-size: 18px;">Dear user,</p>
                       <p style="color: #666666; font-size: 18px;">Thank you for signing up on Inso Ai! To complete your registration, please click the link below to verify your email address:</p>
@@ -220,6 +221,94 @@ const login = async (req, res, next) => {
     });
   } catch (error) {
     return res.status(500).send(error);
+  }
+};
+
+const forgetPassword = async (req, res) => {
+  const { email, password } = req.body;
+  const user = await UserModel.findOne({ email: email });
+
+  if (!user) {
+    return res.status(404).send({ error: 'You enter wrong email' });
+  }
+
+  const OTP = await generateOTP();
+  const OTPExpiration = Date.now() + 10 * 60 * 1000; // OTP valid for 10 minutes
+
+  user.resetPasswordOTP = OTP;
+  user.resetPasswordExpires = OTPExpiration;
+  await user.save();
+
+  const mailData = {
+    userEmail: email,
+    subject: 'Verify Your One-Time Password (OTP)', // Clear and informative subject
+    message: `
+      <div style="max-width: 800px; font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f4;   margin: auto; width: 50%;">
+        <div style="max-width: 100%; background-color: #ffffff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); margin: auto; width: 90%;">
+          <h2 style="color: #333333; text-align: center;">Verify Your OTP</h2>
+          <p style="color: #666666; font-size: 18px;">
+            Dear ${user.username || 'User'},
+          </p>
+          <p style="color: #666666; font-size: 18px;">
+            To complete your reset password, please enter the following OTP:   <span style="color: #333333; font-size: 20px; font-weight: bold; text-align: center;">
+            ${OTP}
+          </span>
+          </p>
+        
+          <p style="color: #666666; font-size: 18px;">
+            This code is valid for 10 minutes. Please do not share it with anyone for your security.
+          </p>
+        </div>
+        <p style="color: #999999; margin-top: 20px; text-align: center;">
+          This email was sent by Inso Ai.
+        </p>
+      </div>
+    `,
+  };
+
+  await sendMailWithMailGun(mailData);
+
+  // Upon successful OTP verification:
+
+  const hashedPassword = await bcrypt.hash(password, 10);
+
+  try {
+    await UserModel.updateOne({ email: email }, { password: hashedPassword });
+
+    res.status(200).json({
+      status: 'Success',
+      message: 'Password reset successfully!',
+    });
+  } catch {}
+};
+
+const resetPassword = async (req, res) => {
+  try {
+    const { email, otp, newPassword } = req.body;
+    const user = await UserModel.findOne({ email: email });
+
+    if (!user) {
+      return res.status(404).send({ error: 'You entered the wrong email' });
+    }
+
+    if (user.resetPasswordOTP !== otp) {
+      return res.status(400).send({ error: 'Invalid OTP' });
+    }
+
+    if (Date.now() > user.resetPasswordExpires) {
+      return res.status(400).send({ error: 'OTP expired' });
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    user.password = hashedPassword;
+    user.resetPasswordOTP = undefined;
+    user.resetPasswordExpires = undefined;
+    await user.save();
+
+    res.status(200).send({ message: 'Password updated successfully' });
+  } catch (error) {
+    res.status(500).send({ error: 'An error occurred' });
   }
 };
 
@@ -367,32 +456,6 @@ async function updateUser(req, res) {
   }
 }
 
-const generateOTP = async (req, res) => {
-  req.app.locals.OTP = await otpGenerator.generate(6, {
-    lowerCaseAlphabets: false,
-    upperCaseAlphabets: false,
-    specialChars: false,
-  });
-  res.status(201).send({ code: req.app.locals.OTP });
-};
-
-const verifyOTP = async (req, res) => {
-  const { code } = req.query;
-  if (parseInt(req.app.locals.OTP) == parseInt(code)) {
-    req.app.locals.OTP = null; //reset the OTP value
-    req.app.locals.resetSession = true; // start session for reset password
-    return res.status(201).send({ msg: 'Verify Successsfully!' });
-  }
-  return res.status(400).send({ error: 'Invalid OTP' });
-};
-
-const crateResetSession = async (req, res) => {
-  if (req.app.locals.resetSession) {
-    return res.status(201).send({ flag: req.app.locals.resetSession });
-  }
-  return res.status(440).send({ error: 'Session expired!' });
-};
-
 const mg = mailgun.client({
   username: 'api',
   key: `${config.mailgun_key}`,
@@ -418,45 +481,6 @@ const sendMailWithMailGunController = async (req, res) => {
   }
 };
 
-const resetPassword = async (req, res) => {
-  try {
-    if (!req.app.locals.resetSession)
-      return res.status(440).send({ error: 'Session expired!' });
-
-    const { username, password } = req.body;
-    try {
-      UserModel.find({ username })
-        .then(user => {
-          bcrypt
-            .hash(password, 10)
-            .then(hashedPassword => {
-              UserModel.updateOne(
-                { username: user.username },
-                { password: hashedPassword },
-                function (err, data) {
-                  if (err) throw err;
-                  req.app.locals.resetSession = false; // reset session
-                  return res.status(201).send({ msg: 'Record Updated...!' });
-                },
-              );
-            })
-            .catch(error => {
-              return res
-                .status(500)
-                .send({ error: 'Enable to hashed password' });
-            });
-        })
-        .catch(error => {
-          return res.status(404).send({ error: 'Username not found' });
-        });
-    } catch (error) {
-      return res.status(500).send({ error });
-    }
-  } catch (error) {
-    return res.status(401).send({ error });
-  }
-};
-
 module.exports.authController = {
   ProtectCommonRoute,
   verifyAdmin,
@@ -467,9 +491,7 @@ module.exports.authController = {
   getUserByEmail,
   getAllUsers,
   updateUser,
-  generateOTP,
-  verifyOTP,
-  crateResetSession,
+  forgetPassword,
   resetPassword,
   deleteUserAccount,
   sendMailWithMailGunController,
