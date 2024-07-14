@@ -224,70 +224,93 @@ const login = async (req, res, next) => {
   }
 };
 
+
 const forgetPassword = async (req, res) => {
-  const { email, password } = req.body;
-  const user = await UserModel.findOne({ email: email });
+  const session = await mongoose.startSession();
+  session.startTransaction();
 
-  if (!user) {
-    return res.status(404).send({ error: 'You enter wrong email' });
-  }
+  try {
+    const { email } = req.body;
+    const user = await UserModel.findOne({ email: email }).session(session);
 
-  const OTP = await generateOTP();
-  const OTPExpiration = Date.now() + 10 * 60 * 1000; // OTP valid for 10 minutes
+    if (!user) {
+      await session.abortTransaction();
+      session.endSession();
+      return res.status(404).send({ error: 'You entered the wrong email' });
+    }
 
-  user.resetPasswordOTP = OTP;
-  user.resetPasswordExpires = OTPExpiration;
-  await user.save();
+    const OTP = await generateOTP();
+    const OTPExpiration = Date.now() + 10 * 60 * 1000; // OTP valid for 10 minutes
 
-  const mailData = {
-    userEmail: email,
-    subject: 'Verify Your One-Time Password (OTP)', // Clear and informative subject
-    message: `
-      <div style="max-width: 800px; font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f4;   margin: auto; width: 50%;">
-        <div style="max-width: 100%; background-color: #ffffff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); margin: auto; width: 90%;">
-          <h2 style="color: #333333; text-align: center;">Verify Your OTP</h2>
-          <p style="color: #666666; font-size: 18px;">
-            Dear ${user.username || 'User'},
-          </p>
-          <p style="color: #666666; font-size: 18px;">
-            To complete your reset password, please enter the following OTP:   <span style="color: #333333; font-size: 20px; font-weight: bold; text-align: center;">
-            ${OTP}
-          </span>
-          </p>
-        
-          <p style="color: #666666; font-size: 18px;">
-            This code is valid for 10 minutes. Please do not share it with anyone for your security.
+    user.resetPasswordOTP = OTP;
+    user.resetPasswordExpires = OTPExpiration;
+    await user.save({ session });
+
+    const mailData = {
+      userEmail: email,
+      subject: 'Verify Your One-Time Password (OTP)', // Clear and informative subject
+      message: `
+        <div style="max-width: 800px; font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f4; margin: auto; width: 50%;">
+          <div style="max-width: 100%; background-color: #ffffff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); margin: auto; width: 90%;">
+            <h2 style="color: #333333; text-align: center;">Verify Your OTP</h2>
+            <p style="color: #666666; font-size: 18px;">
+              Dear ${user.username || 'User'},
+            </p>
+            <p style="color: #666666; font-size: 18px;">
+              To complete your reset password, please enter the following OTP: <span style="color: #333333; font-size: 20px; font-weight: bold; text-align: center;">
+              ${OTP}
+              </span>
+            </p>
+            <p style="color: #666666; font-size: 18px;">
+              This code is valid for 10 minutes. Please do not share it with anyone for your security.
+            </p>
+          </div>
+          <p style="color: #999999; margin-top: 20px; text-align: center;">
+            This email was sent by Inso Ai.
           </p>
         </div>
-        <p style="color: #999999; margin-top: 20px; text-align: center;">
-          This email was sent by Inso Ai.
-        </p>
-      </div>
-    `,
-  };
+      `,
+    };
 
-  await sendMailWithMailGun(mailData);
+    await sendMailWithMailGun(mailData);
 
-  res.status(200).json({
-    status: 'Success',
-    message: 'OTP sent successfully!',
-  });
+    await session.commitTransaction();
+    session.endSession();
+
+    res.status(200).json({
+      status: 'Success',
+      message: 'OTP sent successfully!',
+    });
+  } catch (error) {
+    await session.abortTransaction();
+    session.endSession();
+    res.status(500).send({ error: 'Something went wrong!' });
+  }
 };
 
 const resetPassword = async (req, res) => {
+  const session = await mongoose.startSession();
+  session.startTransaction();
+
   try {
     const { email, otp, newPassword } = req.body;
-    const user = await UserModel.findOne({ email: email });
+    const user = await UserModel.findOne({ email: email }).session(session);
 
     if (!user) {
+      await session.abortTransaction();
+      session.endSession();
       return res.status(404).send({ error: 'You entered the wrong email' });
     }
 
     if (user.resetPasswordOTP !== otp) {
+      await session.abortTransaction();
+      session.endSession();
       return res.status(400).send({ error: 'Invalid OTP' });
     }
 
     if (Date.now() > user.resetPasswordExpires) {
+      await session.abortTransaction();
+      session.endSession();
       return res.status(400).send({ error: 'OTP expired' });
     }
 
@@ -296,13 +319,19 @@ const resetPassword = async (req, res) => {
     user.password = hashedPassword;
     user.resetPasswordOTP = undefined;
     user.resetPasswordExpires = undefined;
-    await user.save();
+    await user.save({ session });
+
+    await session.commitTransaction();
+    session.endSession();
 
     res.status(200).send({ message: 'Password updated successfully' });
   } catch (error) {
+    await session.abortTransaction();
+    session.endSession();
     res.status(500).send({ error: 'An error occurred' });
   }
 };
+
 
 const getUserByEmail = async (req, res, next) => {
   try {
