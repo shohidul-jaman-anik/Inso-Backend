@@ -1,7 +1,7 @@
 const httpStatus = require('http-status');
 const { sendResponse } = require('../../../shared/sendResponse');
 const { catchAsync } = require('../../../shared/catchAsync');
-const { OllamaAiGetResponseService, getAiResponsesBySession, deleteMultipleAiResponsesService, deleteAllAiResponsesService, deleteOneLlamaAiSession } = require('./llamaAi.service');
+const { OllamaAiGetResponseService, getAiResponsesBySession, deleteMultipleAiResponsesService, deleteAllAiResponsesService, deleteOneLlamaAiSession, getSingleAiResService } = require('./llamaAi.service');
 
 
 exports.OllamaAiGetResponse = catchAsync(async (req, res) => {
@@ -86,4 +86,21 @@ exports.deleteAllAiResponses = catchAsync(async (req, res) => {
         message: 'Delete All Successfully',
         data: result,
     });
+});
+
+
+exports.getSingleAiResponse = catchAsync(async (req, res) => {
+
+    const id = req.params?.sessionId;
+    console.log(id,'session')
+ 
+    const responseData = await getSingleAiResService(id);
+
+    sendResponse(res, {
+        statusCode: httpStatus.OK,
+        success: true,
+        message: 'Get Single Response successfully',
+        data: responseData
+    });
+
 });

@@ -13,7 +13,7 @@ module.exports.authLimiter = rateLimit({
     legacyHeaders: false, // Disable the `X-RateLimit-*` headers
 })
 
-module.exports.forgetPassLimiter = rateLimit({
+module.exports.forgetAndDeletePassLimiter = rateLimit({
     windowMs: 2 * 24 * 60 * 60 * 1000, // 2 days in milliseconds
     max: 3, 
     message: {

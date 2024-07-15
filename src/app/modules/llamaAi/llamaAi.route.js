@@ -4,6 +4,10 @@ const ollamaController = require('./llamaAi.controller');
 const { authController } = require('../auth/auth.controller');
 
 router
+  .route('/get-single-session/:sessionId')
+  .get(ollamaController.getSingleAiResponse);
+
+router
   .route('/delete-single-response/:sessionId')
   .delete(ollamaController.deleteOneAiResponse);
 

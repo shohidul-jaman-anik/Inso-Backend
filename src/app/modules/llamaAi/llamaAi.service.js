@@ -128,7 +128,6 @@ module.exports.getAiResponsesBySession = async userId => {
   return sessionData;
 };
 
-
 cron.schedule('0 0 * * *', () => {
   console.log('Running scheduled job to delete old session data');
   module.exports.AutoDeleteOldSessionData();
@@ -233,4 +232,12 @@ exports.deleteAllAiResponsesService = async userId => {
       error: error.message,
     };
   }
+};
+
+module.exports.getSingleAiResService =async(sessionId) => {
+  const result = await LlamaAiSession.findOne({
+    _id: sessionId,
+  });
+
+  return result;
 };
