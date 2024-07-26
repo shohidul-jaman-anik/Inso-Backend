@@ -13,6 +13,7 @@ const messageRoute = require('../../app/modules/message/message.route');
 const notificationRoute = require('../../app/modules/notification/notification.route');
 const streamingRoute = require('../../app/modules/streaming/streaming.route');
 const llamaAiRoute = require('../modules/llamaAi/llamaAi.route');
+const smaugAiRoute = require('../modules/smaugAi/smaugAi.route');
 const suggestionAndReportRoute = require('../modules/suggestionsAndReport/suggestionsAndReport.route');
 const contactRoute = require('../modules/contact/contact.route');
 
@@ -57,6 +58,10 @@ const moduleRoutes = [
   {
     path: '/ason-ai',
     route: llamaAiRoute,
+  },
+  {
+    path: '/ason-ai/smaug',
+    route: smaugAiRoute,
   },
   {
     path: '/suggestion-and-report',
