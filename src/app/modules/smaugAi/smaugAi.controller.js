@@ -3,7 +3,8 @@ const { catchAsync } = require('../../../shared/catchAsync');
 const { sendResponse } = require('../../../shared/sendResponse');
 // const querystring = require('querystring');
 // const url = require('url');
-const ApiError = require('../../../errors/ApiError');
+// const ApiError = require('../../../errors/ApiError');
+const { OllamaAiGetResponseService } = require('./smaugAi.service');
 
 // class MyClassificationPipeline {
 //   static task = 'text-classification';
@@ -46,22 +47,26 @@ const ApiError = require('../../../errors/ApiError');
 // });
 
 
-exports.getSmaugAiResponse = catchAsync(async (req, res) => {
-  const question = req.body?.prompt;
-  if(question){
-    throw ApiError("Please, Enter Your Prompt")
+exports.OllamaAiGetResponse = catchAsync(async (req, res) => {
+console.log('ballll')
+  const prompt = req.body?.prompt;
+
+  if (!prompt) {
+      return sendResponse(res, {
+          statusCode: httpStatus.BAD_REQUEST,
+          success: false,
+          message: 'Prompt is required',
+      });
   }
 
-  // Set the response headers
-  res.setHeader('Content-Type', 'application/json');
-
-  const classifier = await MyClassificationPipeline.getInstance();
-  const response = await classifier(question);
+  const responseData = await OllamaAiGetResponseService(req.body);
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
-    success: true,
-    message: 'Get Single Response successfully',
-    data: response,
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'Send response successfully',
+      data: responseData
   });
+
+
 });
