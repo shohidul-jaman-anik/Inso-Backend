@@ -7,7 +7,8 @@ const authRoute = require('../../app/modules/auth/auth.route');
 const adminRoute = require('../../app/modules/admin/admin.route');
 const forumRoute = require('../../app/modules/forum/forum.route');
 const paymentRoute = require('../../app/modules/payment/payment.route');
-const taskRoute = require('../../app/modules/notes/notes.route');
+const noteRoute = require('../../app/modules/notes/notes.route');
+const taskRoute = require('../../app/modules/task/task.route');
 const chatRoute = require('../../app/modules/chat/chat.route');
 const messageRoute = require('../../app/modules/message/message.route');
 const notificationRoute = require('../../app/modules/notification/notification.route');
@@ -41,6 +42,10 @@ const moduleRoutes = [
   },
   {
     path: '/note',
+    route: noteRoute,
+  },
+  {
+    path: '/task',
     route: taskRoute,
   },
   {
