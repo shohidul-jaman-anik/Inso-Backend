@@ -27,6 +27,7 @@ const corsConfig = {
     'http://localhost:3000',
     'http://174.136.129.139',
     'https://rental-home-web.netlify.app',
+    'https://rental-home-tenant-website.vercel.app'
   ],
   credentials: true,
   methods: ["GET", "POST", "DELETE", "PUT", "PATCH"],
