@@ -24,8 +24,8 @@ module.exports.autioVideoStreamingService = async userId => {
 
   // Create an access token
   const at = new AccessToken(
-    config.livekit.livekit_api_key,
-    config.livekit.livekit_secret_key,
+    config?.livekit?.livekit_api_key,
+    config?.livekit?.livekit_secret_key,
     {
       identity: participant.email,
       ttl: '60m',
