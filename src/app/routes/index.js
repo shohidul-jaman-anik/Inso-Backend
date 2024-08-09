@@ -19,6 +19,7 @@ const suggestionAndReportRoute = require('../modules/suggestionsAndReport/sugges
 const contactRoute = require('../modules/contact/contact.route');
 
 
+
 const moduleRoutes = [
   {
     path: '/auth',

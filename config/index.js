@@ -22,6 +22,10 @@ module.exports = {
   mailgun_key: process.env.MAILGUN_KEY,
   mailgun_from: process.env.MAILGUN_FROM,
   gemini_api_key: process.env.GEMINI_API_KEY,
+  livekit: {
+    livekit_secret_key: process.env.livekit_secret_key,
+    livekit_api_key: process.env.api_key,
+  },
 
   // stripe_secret_key: process.env.STRIPE_SECRET_KEY
 };
