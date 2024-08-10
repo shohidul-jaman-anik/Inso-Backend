@@ -1,8 +1,6 @@
 const express = require('express');
 const router = express.Router();
 
-
-
 const authRoute = require('../../app/modules/auth/auth.route');
 const adminRoute = require('../../app/modules/admin/admin.route');
 const forumRoute = require('../../app/modules/forum/forum.route');
@@ -13,12 +11,10 @@ const chatRoute = require('../../app/modules/chat/chat.route');
 const messageRoute = require('../../app/modules/message/message.route');
 const notificationRoute = require('../../app/modules/notification/notification.route');
 const streamingRoute = require('../../app/modules/streaming/streaming.route');
-const llamaAiRoute = require('../modules/llamaAi/llamaAi.route');
+const dataCenterAiRoute = require('../modules/dataCenterAi/dataCenterAi.route');
 const smaugAiRoute = require('../modules/smaugAi/smaugAi.route');
 const suggestionAndReportRoute = require('../modules/suggestionsAndReport/suggestionsAndReport.route');
 const contactRoute = require('../modules/contact/contact.route');
-
-
 
 const moduleRoutes = [
   {
@@ -63,7 +59,7 @@ const moduleRoutes = [
   },
   {
     path: '/ason-ai',
-    route: llamaAiRoute,
+    route: dataCenterAiRoute,
   },
   {
     path: '/ason-ai/smaug',
@@ -76,7 +72,7 @@ const moduleRoutes = [
   {
     path: '/contact',
     route: contactRoute,
-  }
+  },
 ];
 
 moduleRoutes.forEach(route => router.use(route.path, route.route));

@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const ollamaController = require('./llamaAi.controller');
+const ollamaController = require('./dataCenterAi.controller');
 const { authController } = require('../auth/auth.controller');
 
 router

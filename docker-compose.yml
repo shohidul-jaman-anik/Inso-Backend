@@ -1,6 +1,4 @@
-version: "3.9"
-
-
+version: '3.9'
 
 networks:
   elk-stack:
@@ -19,11 +17,11 @@ services:
     networks:
       - elk-stack
     ports:
-      - "9200:9200"
-      - "9300:9300"
+      - '9200:9200'
+      - '9300:9300'
     environment:
-      - "ES_JAVA_OPTS=-Xms1024m -Xmx1024m"
-      - "discovery.type=single-node"
+      - 'ES_JAVA_OPTS=-Xms1024m -Xmx1024m'
+      - 'discovery.type=single-node'
 
   # Kibana
   kibana:
@@ -35,8 +33,19 @@ services:
     networks:
       - elk-stack
     ports:
-      - "5601:5601"
+      - '5601:5601'
     environment:
-      - "ELASTICSEARCH_URL=http://elasticsearch:9200"
+      - 'ELASTICSEARCH_URL=http://elasticsearch:9200'
 
-
+  # Livekit
+  livekit:
+    image: livekit/livekit-server:latest
+    container_name: livekit-server
+    ports:
+      - '7880:7880' # HTTP port
+      - '7881:7881' # WebSocket port
+      - '5349:5349' # TURN server (TLS)
+    volumes:
+      - ./livekit.yaml:/livekit.yaml
+    command:
+      - --config /livekit.yaml

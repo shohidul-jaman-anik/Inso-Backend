@@ -1,0 +1,8 @@
+api_key: <your_api_key>
+api_secret: <your_api_secret>
+bind_addresses: 0.0.0.0
+turn:
+  enabled: true
+  domain: '<your_domain>'
+  cert_file: '/etc/letsencrypt/live/<your_domain>/fullchain.pem'
+  key_file: '/etc/letsencrypt/live/<your_domain>/privkey.pem'

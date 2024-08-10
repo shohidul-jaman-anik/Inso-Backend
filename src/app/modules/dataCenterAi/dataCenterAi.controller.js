@@ -1,7 +1,7 @@
 const httpStatus = require('http-status');
 const { sendResponse } = require('../../../shared/sendResponse');
 const { catchAsync } = require('../../../shared/catchAsync');
-const { OllamaAiGetResponseService, getAiResponsesBySession, deleteMultipleAiResponsesService, deleteAllAiResponsesService, deleteOneLlamaAiSession, getSingleAiResService } = require('./llamaAi.service');
+const { OllamaAiGetResponseService, getAiResponsesBySession, deleteMultipleAiResponsesService, deleteAllAiResponsesService, deleteOneLlamaAiSession, getSingleAiResService } = require('./dataCenterAi.service');
 
 
 exports.OllamaAiGetResponse = catchAsync(async (req, res) => {

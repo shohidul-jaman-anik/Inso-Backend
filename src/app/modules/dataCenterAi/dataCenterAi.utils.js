@@ -1,15 +1,12 @@
 const crypto = require('crypto');
 const cron = require('node-cron');
 const UserModel = require('../auth/auth.model');
-const LlamaAiSession = require('./llamaAiSession.model');
+const LlamaAiSession = require('./dataCenterAiSession.model');
 const mongoose = require('mongoose');
-
-
 
 module.exports.generateSessionId = length => {
   return crypto.randomBytes(length).toString('hex');
 };
-
 
 module.exports.AutoDeleteOldSessionData = async () => {
   const session = await mongoose.startSession();
@@ -19,7 +16,6 @@ module.exports.AutoDeleteOldSessionData = async () => {
 
     const oneMonthAgo = new Date();
     oneMonthAgo.setDate(oneMonthAgo.getDate() - 30); // Set to 30 days ago
-
 
     // const oneMonthAgo = new Date();
     // oneMonthAgo.setMinutes(oneMonthAgo.getMinutes() - 1); // For testing, set to 1 minute ago
@@ -56,4 +52,3 @@ module.exports.AutoDeleteOldSessionData = async () => {
     console.error('Error deleting old session data:', error);
   }
 };
-

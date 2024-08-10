@@ -3,12 +3,12 @@ const axios = require('axios');
 const UserModel = require('../auth/auth.model');
 
 const mongoose = require('mongoose');
-const LlamaAiSession = require('./llamaAiSession.model');
+const LlamaAiSession = require('./dataCenterAiSession.model');
 const {
   generateSessionId,
   AutoDeleteOldDataService,
   AutoDeleteOldSessionData,
-} = require('./llamaAi.utils');
+} = require('./dataCenterAi.utils');
 const cron = require('node-cron');
 
 module.exports.OllamaAiGetResponseService = async data => {
@@ -234,7 +234,7 @@ exports.deleteAllAiResponsesService = async userId => {
   }
 };
 
-module.exports.getSingleAiResService =async(sessionId) => {
+module.exports.getSingleAiResService = async sessionId => {
   const result = await LlamaAiSession.findOne({
     _id: sessionId,
   });
