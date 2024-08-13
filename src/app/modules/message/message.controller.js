@@ -56,3 +56,15 @@ module.exports.EditMessage = async (req, res) => {
         res.status(500).json({ error: 'Internal Server Error' });
     }
 };
+
+
+// Upload Image
+module.exports.fileUpload = catchAsync(async (req, res) => {
+
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'File Upload Successfully',
+      data: req.files,
+    });
+  });
