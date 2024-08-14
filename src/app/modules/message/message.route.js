@@ -11,7 +11,7 @@ router.route('/:id').put(messageRoute.EditMessage)
 
 
 const uploader = imgUploader({
-    folder: "Rental-Home/Messages",
+    folder: "INSO-AI/Messages",
     acl: "public-read",
     supportedExtensions: /png|jpeg|jpg|svg/,
     maxFileSize: 1000000,
