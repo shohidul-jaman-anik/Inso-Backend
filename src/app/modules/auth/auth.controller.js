@@ -590,13 +590,13 @@ async function updateUser(req, res) {
 
 const mg = mailgun.client({
   username: 'api',
-  key: `${config.mailgun_key}`,
+  key: `${config.mailgun?.mailgun_key}`,
 });
 
 const sendMailWithMailGunController = async (req, res) => {
   try {
-    const result = await mg.messages.create(config.mailgun_domain, {
-      from: config.mailgun_from,
+    const result = await mg.messages.create(config.mailgun?.mailgun_domain, {
+      from: config.mailgun?.mailgun_from,
       to: [
         'anikh499@gmail.com',
         'anik561460@gmail.com',

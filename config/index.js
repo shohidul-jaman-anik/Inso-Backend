@@ -16,21 +16,22 @@ module.exports = {
   refresh_token: process.env.REFRESH_TOKEN,
   access_token: process.env.ACCESS_TOKEN,
   confirm_reg_email: process.env.CONFIRM_REG_EMAIL,
-  livekit_api_key: process.env.LIVEKIT_API_KEY,
-  livekit_secret_key: process.env.LIVEKIT_SECRET_KEY,
-  mailgun_domain: process.env.MAILGUN_DOMAIN,
-  mailgun_key: process.env.MAILGUN_KEY,
-  mailgun_from: process.env.MAILGUN_FROM,
   gemini_api_key: process.env.GEMINI_API_KEY,
-  cloud_storage_secret_key: process.env.CLOUD_STORAGE_SECRET_KEY,
-  cloud_storage_access_key: process.env.CLOUD_STORAGE_ACCESS_KEY,
-  cloud_storage_bucket: process.env.CLOUD_STORAGE_BUCKET,
-  livekit_secret_key: process?.env?.livekit_secret_key,
-  livekit_api_key: process?.env?.api_key,
-  // livekit: {
-  //   livekit_secret_key: process?.env?.livekit_secret_key,
-  //   livekit_api_key: process?.env?.api_key,
-  // },
+  mailgun: {
+    mailgun_domain: process.env.MAILGUN_DOMAIN,
+    mailgun_key: process.env.MAILGUN_KEY,
+    mailgun_from: process.env.MAILGUN_FROM,
+  },
+  cloud_storage: {
+    cloud_storage_secret_key: process.env.CLOUD_STORAGE_SECRET_KEY,
+    cloud_storage_access_key: process.env.CLOUD_STORAGE_ACCESS_KEY,
+    cloud_storage_bucket: process.env.CLOUD_STORAGE_BUCKET,
+  },
+  livekit: {
+    livekit_secret_key: process?.env?.LIVEKIT_SECRET_KEY,
+    livekit_api_key: process?.env?.LIVEKIT_API_KEY,
+    web_socket_url: process?.env?.WEB_SOCKET_URL,
+  },
 
   // stripe_secret_key: process.env.STRIPE_SECRET_KEY
 };
