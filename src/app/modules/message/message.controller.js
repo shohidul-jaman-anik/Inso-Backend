@@ -1,70 +1,82 @@
-const MessageModel = require("./messageModel");
+const httpStatus = require('http-status');
+const { catchAsync } = require('../../../shared/catchAsync');
+const { sendResponse } = require('../../../shared/sendResponse');
+const MessageModel = require('./messageModel');
 
-module.exports.addMessage = async (req, res) => {
-    const { chatId, senderId, text, images } = req.body;
-    const message = new MessageModel({
-        chatId,
-        senderId,
-        text,
-        images
-    });
-    try {
-        const result = await message.save();
-        res.status(200).json(result);
-    } catch (error) {
-        res.status(500).json(error);
-    }
-};
+module.exports.addMessage = catchAsync(async (req, res) => {
+  const { chatId, senderId, text, images } = req.body;
+  const message = new MessageModel({
+    chatId,
+    senderId,
+    text,
+    images,
+  });
 
-module.exports.getMessages = async (req, res) => {
-    const { chatId } = req.params;
-    try {
-        const result = await MessageModel.find({ chatId });
-        res.status(200).json(result);
-    } catch (error) {
-        res.status(500).json(error);
-    }
-};
+  const result = await message.save();
 
-module.exports.deleteMessage = async (req, res) => {
-    try {
-        const id = req.params.id;
-        const deleteUniqueMessage = await MessageModel.findByIdAndDelete(id);
-        const deletedChat = await MessageModel.deleteMany({ chatId: id });
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Send message successfully',
+    data: result,
+  });
+});
 
-        if (!deletedChat || !deleteUniqueMessage) {
-            return res.status(404).json({ message: 'Message not found' });
-        }
+module.exports.getMessages = catchAsync(async (req, res) => {
+  const { chatId } = req.params;
 
-        res.status(200).json({ message: 'Message deleted successfully' });
-    } catch (error) {
-        res.status(500).json(error);
-    }
-};
+  const result = await MessageModel.find({ chatId });
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Get message successfully',
+    data: result,
+  });
+});
+
+module.exports.deleteMessage = catchAsync(async (req, res) => {
+  const id = req.params.id;
+  const deleteUniqueMessage = await MessageModel.findByIdAndDelete(id);
+  const deletedChat = await MessageModel.deleteMany({ chatId: id });
+
+  if (!deletedChat || !deleteUniqueMessage) {
+    return res.status(404).json({ message: 'Message not found' });
+  }
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Message deleted successfully',
+    data: deletedChat,
+  });
+});
 
 // Update message:-
-module.exports.EditMessage = async (req, res) => {
-    try {
-        const messageId = req.params.id;
-        const newText = req.body.text;
+module.exports.EditMessage = catchAsync(async (req, res) => {
+  const messageId = req.params.id;
+  const newText = req.body.text;
 
-        const updatedMessage = await MessageModel.findByIdAndUpdate(messageId, { text: newText }, { new: true });
+  const updatedMessage = await MessageModel.findByIdAndUpdate(
+    messageId,
+    { text: newText },
+    { new: true },
+  );
 
-        res.json(updatedMessage);
-    } catch (error) {
-        console.error('Error updating message:', error);
-        res.status(500).json({ error: 'Internal Server Error' });
-    }
-};
-
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Edit message Successfully',
+    data: updatedMessage,
+  });
+});
 
 // Upload Image
 module.exports.fileUpload = catchAsync(async (req, res) => {
-
-    sendResponse(res, {
-      statusCode: httpStatus.OK,
-      success: true,
-      message: 'File Upload Successfully',
-      data: req.files,
-    });
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'File Upload Successfully',
+    data: req.files,
   });
+});

@@ -1,5 +1,6 @@
 const express = require("express")
 const messageRoute = require("./message.controller")
+const imgUploader = require("../../middlewares/uploder/uploder")
 const router = express.Router()
 
 
@@ -16,6 +17,6 @@ const uploader = imgUploader({
     maxFileSize: 1000000,
 });
 
-router.post('/file-upload', uploader.array("images", 5), messageController.fileUpload);
+router.post('/file-upload', uploader.array("images", 5), messageRoute.fileUpload);
 
 module.exports = router;
