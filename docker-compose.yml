@@ -9,6 +9,20 @@ networks:
         - subnet: 172.1.1.0/24
 
 services:
+  # Node.js Express App
+  node-app:
+    build: .
+    container_name: inso-backend
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    ports:
+      - '3000:3000'
+    networks:
+      - elk-stack
+    depends_on:
+      - elasticsearch
+
   # Elastic Search
   elasticsearch:
     image: elasticsearch:7.9.2
@@ -49,3 +63,5 @@ services:
       - ./livekit.yaml:/livekit.yaml
     command:
       - --config /livekit.yaml
+    networks:
+      - elk-stack
