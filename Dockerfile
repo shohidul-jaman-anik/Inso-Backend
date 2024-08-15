@@ -1,5 +1,16 @@
 # Use the official Node.js image as a base
-FROM node:latest
+# FROM node:18-alpine
+
+# Use the official Ubuntu base image
+FROM ubuntu:latest
+
+# Update package lists and install Node.js, npm, and nodemon
+RUN apt-get update && apt-get install -y \
+    curl \
+    && curl -fsSL https://deb.nodesource.com/setup_18.x | bash - \
+    && apt-get install -y nodejs \
+    && npm install -g nodemon \
+    && apt-get clean
 
 # Set the working directory inside the container
 WORKDIR /root/inso-backend
@@ -20,5 +31,5 @@ COPY .env .env
 EXPOSE 5000
 
 # Command to run your app
-CMD ["npm", "start"]
+CMD ["nodemon", "index.js"]
 
