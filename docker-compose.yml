@@ -18,6 +18,7 @@ services:
       - PORT=5000
       - REDIS_HOST=redis
       - REDIS_PORT=6379
+      - MONGO_URI=mongodb://mongo:27017/your_database_name
     ports:
       - '5000:5000'
     networks:
@@ -25,6 +26,7 @@ services:
     depends_on:
       - elasticsearch
       - redis
+      - mongo
 
   # Elastic Search
   elasticsearch:
@@ -78,3 +80,18 @@ services:
       - '6379:6379'
     networks:
       - elk-stack
+
+  # MongoDB
+  mongo:
+    image: mongo:latest
+    container_name: mongodb
+    restart: always
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - elk-stack
+
+volumes:
+  mongo_data:
