@@ -551,6 +551,64 @@ const deleteUserAccount = async (req, res, next) => {
   }
 };
 
+const changePassword = async (req, res, next) => {
+  const session = await mongoose.startSession();
+  session.startTransaction();
+
+  try {
+    const userId = req.params?.userId;
+    const { newPassword, oldPassword } = req.body;
+
+    if (!userId) {
+      await session.abortTransaction();
+      session.endSession();
+      return res
+        .status(httpStatus.NOT_FOUND)
+        .send({ error: 'Invalid user ID' });
+    }
+
+    const user = await UserModel.findById(userId).session(session);
+
+    if (!user) {
+      await session.abortTransaction();
+      session.endSession();
+      return res.status(httpStatus.NOT_FOUND).send({ error: 'User not found' });
+    }
+
+    // Compare old password with hashed password stored in the database
+    const isMatch = await bcrypt.compare(oldPassword, user.password);
+
+    if (!isMatch) {
+      await session.abortTransaction();
+      session.endSession();
+      return res.status(400).send({ error: "Password didn't match" });
+    }
+
+    // Hash the new password
+    const hashedNewPassword = await bcrypt.hash(newPassword, 10);
+
+    // Update the password in the database
+    user.password = hashedNewPassword;
+    await user.save({ session });
+
+    await session.commitTransaction();
+    session.endSession();
+
+    res.status(httpStatus.OK).json({
+      status: 'Success',
+      message: 'Password changed successfully',
+    });
+  } catch (error) {
+    await session.abortTransaction();
+    session.endSession();
+    res.status(httpStatus.INTERNAL_SERVER_ERROR).json({
+      status: 'Fail',
+      message: "Couldn't change password",
+      error: error.message,
+    });
+  }
+};
+
 async function updateUser(req, res) {
   try {
     const userId = req.params?.userId;
@@ -627,5 +685,6 @@ module.exports.authController = {
   resetPassword,
   deleteUserAccount,
   deleteUserAccountOTP,
+  changePassword,
   sendMailWithMailGunController,
 };
