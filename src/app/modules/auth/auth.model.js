@@ -10,6 +10,7 @@ const UserSchema = new mongoose.Schema(
       require: [true, 'Please provide a username'],
       unique: true,
     },
+    description: String,
     phone: String,
     email: {
       type: String,
