@@ -10,14 +10,12 @@ const {
   AutoDeleteOldSessionData,
 } = require('./dataCenterAi.utils');
 const cron = require('node-cron');
-const { OpenAI } = require('openai');
-const config = require('../../../../config');
+// const { OpenAI } = require('openai');
+// const config = require('../../../../config');
 
-// Initialize OpenAI API with your API key
-const openai = new OpenAI({
-  apiKey: config.openAi_api_key,
-});
-module.exports.OllamaAiGetResponseService = async (data) => {
+
+module.exports.OllamaAiGetResponseService = async data => {
+  const url = 'http://localhost:11434/api/generate';
   const question = data.prompt;
   const userId = data.userId;
   let sessionId = data.sessionId;
@@ -26,75 +24,65 @@ module.exports.OllamaAiGetResponseService = async (data) => {
     sessionId = generateSessionId(24); // Generate a session ID if not provided
   }
 
+  const resData = {
+    model: 'llama3',
+    prompt: question,
+    stream: false,
+  };
+
   const session = await mongoose.startSession();
   session.startTransaction();
 
   try {
-    // Fetch previous responses for the session
-    let aiSession = await LlamaAiSession.findOne({
-      sessionId,
-      user: userId,
-    }).session(session);
-
-    const messages = [];
-
-    if (aiSession) {
-      // Include previous responses in the conversation history
-      aiSession.responses.forEach(response => {
-        messages.push({ role: 'user', content: response.prompt });
-        messages.push({ role: 'assistant', content: response.response });
-      });
-    }
-
-    // Add the current question to the messages array
-    messages.push({ role: 'user', content: question });
-
-    // Get response from OpenAI with full conversation history
-    const completion = await openai.chat.completions.create({
-      model: 'gpt-4o', // Replace with the actual model name
-      messages: messages,
-      temperature: 0.7,
+    const response = await axios.post(url, resData, {
+      headers: { 'Content-Type': 'application/json' },
     });
 
-    const openaiResponse = completion.choices[0].message.content;
-    console.log('OpenAI response:', openaiResponse);
+    if (response.status === 200) {
+      const responseData = {
+        response: response.data.response,
+        prompt: question,
+        done: response.data.done,
+        total_duration: response.data.total_duration,
+        load_duration: response.data.load_duration,
+        created_at: new Date(),
+      };
 
-    const responseData = {
-      response: openaiResponse,
-      prompt: question,
-      done: true, // Assuming done status is always true
-      total_duration: completion.usage ? completion.usage.total_tokens : 0, // Safely access usage property
-      load_duration: 0, // No load_duration from OpenAI, set to 0
-      created_at: new Date(),
-    };
-
-    if (!aiSession) {
-      aiSession = new LlamaAiSession({
-        user: userId,
+      let aiSession = await LlamaAiSession.findOne({
         sessionId,
-        responses: [responseData],
-      });
-      await aiSession.save({ session });
-      await UserModel.findByIdAndUpdate(
-        userId,
-        { $push: { llamaAiSessions: aiSession._id } },
-        { session }
-      );
+        user: userId,
+      }).session(session);
+
+      if (!aiSession) {
+        aiSession = new LlamaAiSession({
+          user: userId,
+          sessionId,
+          responses: [responseData],
+        });
+        await aiSession.save({ session });
+        await UserModel.findByIdAndUpdate(
+          userId,
+          { $push: { llamaAiSessions: aiSession._id } },
+          { session },
+        );
+      } else {
+        aiSession.responses.push(responseData);
+        await aiSession.save({ session });
+      }
+
+      await session.commitTransaction();
+      session.endSession();
+
+      return {
+        statusCode: httpStatus.OK,
+        success: true,
+        message: 'AI response saved successfully',
+        sessionId,
+        responseData,
+      };
     } else {
-      aiSession.responses.push(responseData);
-      await aiSession.save({ session });
+      throw new Error('Failed to get AI response');
     }
-
-    await session.commitTransaction();
-    session.endSession();
-
-    return {
-      statusCode: httpStatus.OK,
-      success: true,
-      message: 'AI response saved successfully',
-      sessionId,
-      responseData,
-    };
   } catch (error) {
     await session.abortTransaction();
     session.endSession();
@@ -107,89 +95,6 @@ module.exports.OllamaAiGetResponseService = async (data) => {
     };
   }
 };
-
-
-// module.exports.OllamaAiGetResponseService = async data => {
-//   const url = 'http://localhost:11434/api/generate';
-//   const question = data.prompt;
-//   const userId = data.userId;
-//   let sessionId = data.sessionId;
-
-//   if (!sessionId) {
-//     sessionId = generateSessionId(24); // Generate a session ID if not provided
-//   }
-
-//   const resData = {
-//     model: 'llama3',
-//     prompt: question,
-//     stream: false,
-//   };
-
-//   const session = await mongoose.startSession();
-//   session.startTransaction();
-
-//   try {
-//     const response = await axios.post(url, resData, {
-//       headers: { 'Content-Type': 'application/json' },
-//     });
-
-//     if (response.status === 200) {
-//       const responseData = {
-//         response: response.data.response,
-//         prompt: question,
-//         done: response.data.done,
-//         total_duration: response.data.total_duration,
-//         load_duration: response.data.load_duration,
-//         created_at: new Date(),
-//       };
-
-//       let aiSession = await LlamaAiSession.findOne({
-//         sessionId,
-//         user: userId,
-//       }).session(session);
-
-//       if (!aiSession) {
-//         aiSession = new LlamaAiSession({
-//           user: userId,
-//           sessionId,
-//           responses: [responseData],
-//         });
-//         await aiSession.save({ session });
-//         await UserModel.findByIdAndUpdate(
-//           userId,
-//           { $push: { llamaAiSessions: aiSession._id } },
-//           { session },
-//         );
-//       } else {
-//         aiSession.responses.push(responseData);
-//         await aiSession.save({ session });
-//       }
-
-//       await session.commitTransaction();
-//       session.endSession();
-
-//       return {
-//         statusCode: httpStatus.OK,
-//         success: true,
-//         message: 'AI response saved successfully',
-//         sessionId,
-//         responseData,
-//       };
-//     } else {
-//       throw new Error('Failed to get AI response');
-//     }
-//   } catch (error) {
-//     await session.abortTransaction();
-//     session.endSession();
-//     console.error('Error occurred while fetching AI response:', error);
-//     return {
-//       statusCode: httpStatus.INTERNAL_SERVER_ERROR,
-//       success: false,
-//       message: 'An error occurred while fetching AI response',
-//       error: error.message,
-//     };
-//   }
-// };
 
 // module.exports.getAiResponsesBySession = async sessionId => {
 //   const sessionData = await LlamaAiSession.findOne({
@@ -339,3 +244,104 @@ module.exports.getSingleAiResService = async sessionId => {
 
   return result;
 };
+
+
+
+
+
+
+
+// // Initialize OpenAI API with your API key
+// const openai = new OpenAI({
+//   apiKey: config.openAi_api_key,
+// });
+// module.exports.OllamaAiGetResponseService = async (data) => {
+//   const question = data.prompt;
+//   const userId = data.userId;
+//   let sessionId = data.sessionId;
+
+//   if (!sessionId) {
+//     sessionId = generateSessionId(24); // Generate a session ID if not provided
+//   }
+
+//   const session = await mongoose.startSession();
+//   session.startTransaction();
+
+//   try {
+//     // Fetch previous responses for the session
+//     let aiSession = await LlamaAiSession.findOne({
+//       sessionId,
+//       user: userId,
+//     }).session(session);
+
+//     const messages = [];
+
+//     if (aiSession) {
+//       // Include previous responses in the conversation history
+//       aiSession.responses.forEach(response => {
+//         messages.push({ role: 'user', content: response.prompt });
+//         messages.push({ role: 'assistant', content: response.response });
+//       });
+//     }
+
+//     // Add the current question to the messages array
+//     messages.push({ role: 'user', content: question });
+
+//     // Get response from OpenAI with full conversation history
+//     const completion = await openai.chat.completions.create({
+//       model: 'gpt-4o', // Replace with the actual model name
+//       messages: messages,
+//       temperature: 0.7,
+//     });
+
+//     const openaiResponse = completion.choices[0].message.content;
+//     console.log('OpenAI response:', openaiResponse);
+
+//     const responseData = {
+//       response: openaiResponse,
+//       prompt: question,
+//       done: true, // Assuming done status is always true
+//       total_duration: completion.usage ? completion.usage.total_tokens : 0, // Safely access usage property
+//       load_duration: 0, // No load_duration from OpenAI, set to 0
+//       created_at: new Date(),
+//     };
+
+//     if (!aiSession) {
+//       aiSession = new LlamaAiSession({
+//         user: userId,
+//         sessionId,
+//         responses: [responseData],
+//       });
+//       await aiSession.save({ session });
+//       await UserModel.findByIdAndUpdate(
+//         userId,
+//         { $push: { llamaAiSessions: aiSession._id } },
+//         { session }
+//       );
+//     } else {
+//       aiSession.responses.push(responseData);
+//       await aiSession.save({ session });
+//     }
+
+//     await session.commitTransaction();
+//     session.endSession();
+
+//     return {
+//       statusCode: httpStatus.OK,
+//       success: true,
+//       message: 'AI response saved successfully',
+//       sessionId,
+//       responseData,
+//     };
+//   } catch (error) {
+//     await session.abortTransaction();
+//     session.endSession();
+//     console.error('Error occurred while fetching AI response:', error);
+//     return {
+//       statusCode: httpStatus.INTERNAL_SERVER_ERROR,
+//       success: false,
+//       message: 'An error occurred while fetching AI response',
+//       error: error.message,
+//     };
+//   }
+// };
