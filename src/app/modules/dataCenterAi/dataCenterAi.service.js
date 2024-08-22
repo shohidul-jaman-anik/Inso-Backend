@@ -17,8 +17,7 @@ const config = require('../../../../config');
 const openai = new OpenAI({
   apiKey: config.openAi_api_key,
 });
-
-module.exports.OllamaAiGetResponseService = async data => {
+module.exports.OllamaAiGetResponseService = async (data) => {
   const question = data.prompt;
   const userId = data.userId;
   let sessionId = data.sessionId;
@@ -31,10 +30,29 @@ module.exports.OllamaAiGetResponseService = async data => {
   session.startTransaction();
 
   try {
-    // Get response from OpenAI
+    // Fetch previous responses for the session
+    let aiSession = await LlamaAiSession.findOne({
+      sessionId,
+      user: userId,
+    }).session(session);
+
+    const messages = [];
+
+    if (aiSession) {
+      // Include previous responses in the conversation history
+      aiSession.responses.forEach(response => {
+        messages.push({ role: 'user', content: response.prompt });
+        messages.push({ role: 'assistant', content: response.response });
+      });
+    }
+
+    // Add the current question to the messages array
+    messages.push({ role: 'user', content: question });
+
+    // Get response from OpenAI with full conversation history
     const completion = await openai.chat.completions.create({
       model: 'gpt-4o', // Replace with the actual model name
-      messages: [{ role: 'user', content: question }],
+      messages: messages,
       temperature: 0.7,
     });
 
@@ -50,11 +68,6 @@ module.exports.OllamaAiGetResponseService = async data => {
       created_at: new Date(),
     };
 
-    let aiSession = await LlamaAiSession.findOne({
-      sessionId,
-      user: userId,
-    }).session(session);
-
     if (!aiSession) {
       aiSession = new LlamaAiSession({
         user: userId,
@@ -65,7 +78,7 @@ module.exports.OllamaAiGetResponseService = async data => {
       await UserModel.findByIdAndUpdate(
         userId,
         { $push: { llamaAiSessions: aiSession._id } },
-        { session },
+        { session }
       );
     } else {
       aiSession.responses.push(responseData);
@@ -94,6 +107,7 @@ module.exports.OllamaAiGetResponseService = async data => {
     };
   }
 };
+
 
 // module.exports.OllamaAiGetResponseService = async data => {
 //   const url = 'http://localhost:11434/api/generate';
