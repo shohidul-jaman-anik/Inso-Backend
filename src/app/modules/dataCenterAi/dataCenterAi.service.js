@@ -11,33 +11,14 @@ const {
 } = require('./dataCenterAi.utils');
 const cron = require('node-cron');
 const { OpenAI } = require('openai');
+const config = require('../../../../config');
 
 // Initialize OpenAI API with your API key
 const openai = new OpenAI({
-  apiKey: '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', // Replace with your OpenAI API key
+  apiKey: config.openAi_api_key,
 });
 
-// Function to call OpenAI API
-// async function callOpenAIChat(model, messages) {
-//   try {
-//     console.log(`Calling OpenAI with model: ${model} and messages:`, messages);
-//     const completion = await openai.chat.completions.create({
-//       model: model,
-//       messages: messages,
-//       temperature: 0.7,
-//     });
-//     console.log('OpenAI response:', completion);
-//     return completion.choices[0].message.content;
-//   } catch (error) {
-//     console.error(`Error calling OpenAI API: ${error.message}`, error);
-//     throw new Error(`Error calling OpenAI API: ${error.message}`);
-//   }
-// }
-
-
-
-module.exports.OllamaAiGetResponseService = async (data) => {
-  const url = 'http://localhost:11434/api/generate';
+module.exports.OllamaAiGetResponseService = async data => {
   const question = data.prompt;
   const userId = data.userId;
   let sessionId = data.sessionId;
@@ -46,19 +27,13 @@ module.exports.OllamaAiGetResponseService = async (data) => {
     sessionId = generateSessionId(24); // Generate a session ID if not provided
   }
 
-  const resData = {
-    model: 'llama3',
-    prompt: question,
-    stream: false,
-  };
-
   const session = await mongoose.startSession();
   session.startTransaction();
 
   try {
     // Get response from OpenAI
     const completion = await openai.chat.completions.create({
-      model: 'gpt-3.5-turbo', // Replace with the actual model name
+      model: 'gpt-4o', // Replace with the actual model name
       messages: [{ role: 'user', content: question }],
       temperature: 0.7,
     });
@@ -70,7 +45,7 @@ module.exports.OllamaAiGetResponseService = async (data) => {
       response: openaiResponse,
       prompt: question,
       done: true, // Assuming done status is always true
-      total_duration: completion.data.usage.total_tokens, // Example of using token count as duration
+      total_duration: completion.usage ? completion.usage.total_tokens : 0, // Safely access usage property
       load_duration: 0, // No load_duration from OpenAI, set to 0
       created_at: new Date(),
     };
@@ -90,7 +65,7 @@ module.exports.OllamaAiGetResponseService = async (data) => {
       await UserModel.findByIdAndUpdate(
         userId,
         { $push: { llamaAiSessions: aiSession._id } },
-        { session }
+        { session },
       );
     } else {
       aiSession.responses.push(responseData);
@@ -119,9 +94,6 @@ module.exports.OllamaAiGetResponseService = async (data) => {
     };
   }
 };
-
-
-
 
 // module.exports.OllamaAiGetResponseService = async data => {
 //   const url = 'http://localhost:11434/api/generate';

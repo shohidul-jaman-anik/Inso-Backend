@@ -17,6 +17,7 @@ module.exports = {
   access_token: process.env.ACCESS_TOKEN,
   confirm_reg_email: process.env.CONFIRM_REG_EMAIL,
   gemini_api_key: process.env.GEMINI_API_KEY,
+  openAi_api_key: process.env.OPENAI_API_KEY,
   mailgun: {
     mailgun_domain: process.env.MAILGUN_DOMAIN,
     mailgun_key: process.env.MAILGUN_KEY,
