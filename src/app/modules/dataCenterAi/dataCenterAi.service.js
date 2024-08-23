@@ -12,102 +12,9 @@ const {
 const cron = require('node-cron');
 // const { OpenAI } = require('openai');
 // const config = require('../../../../config');
-// module.exports.OllamaAiGetResponseService = async (data) => {
-//   const url = 'http://localhost:11434/api/generate';
-//   const question = data.prompt;
-//   const userId = data.userId;
-//   let sessionId = data.sessionId;
-
-//   if (!sessionId) {
-//     sessionId = generateSessionId(24); // Generate a session ID if not provided
-//   }
-
-//   const session = await mongoose.startSession();
-//   session.startTransaction();
-
-//   try {
-//     // Retrieve the existing AI session if it exists
-//     let aiSession = await LlamaAiSession.findOne({
-//       sessionId,
-//       user: userId,
-//     }).session(session);
-
-//     // If the session exists, combine previous responses with the new prompt
-//     let fullPrompt = question;
-//     if (aiSession) {
-//       const previousResponses = aiSession.responses.map(r => r.response).join('\n');
-//       fullPrompt = `${previousResponses}\n${question}`;
-//     }
-
-//     // Send combined prompt to the AI model
-//     const resData = {
-//       model: 'llama3',
-//       prompt: fullPrompt,
-//       stream: false,
-//     };
-
-//     const response = await axios.post(url, resData, {
-//       headers: { 'Content-Type': 'application/json' },
-//     });
-
-//     if (response.status === 200) {
-//       const responseData = {
-//         response: response.data.response,
-//         prompt: question,
-//         done: response.data.done,
-//         total_duration: response.data.total_duration,
-//         load_duration: response.data.load_duration,
-//         created_at: new Date(),
-//       };
-
-//       // If session doesn't exist, create a new one
-//       if (!aiSession) {
-//         aiSession = new LlamaAiSession({
-//           user: userId,
-//           sessionId,
-//           responses: [responseData],
-//         });
-//         await aiSession.save({ session });
-//         await UserModel.findByIdAndUpdate(
-//           userId,
-//           { $push: { llamaAiSessions: aiSession._id } },
-//           { session },
-//         );
-//       } else {
-//         // If session exists, append the new response
-//         aiSession.responses.push(responseData);
-//         await aiSession.save({ session });
-//       }
-
-//       await session.commitTransaction();
-//       session.endSession();
-
-//       return {
-//         statusCode: httpStatus.OK,
-//         success: true,
-//         message: 'AI response saved successfully',
-//         sessionId,
-//         responseData,
-//       };
-//     } else {
-//       throw new Error('Failed to get AI response');
-//     }
-//   } catch (error) {
-//     await session.abortTransaction();
-//     session.endSession();
-
-//     console.error('Error occurred while fetching AI response:', error);
-//     return {
-//       statusCode: httpStatus.INTERNAL_SERVER_ERROR,
-//       success: false,
-//       message: 'An error occurred while fetching AI response',
-//       error: error.message,
-//     };
-//   }
-// };
 
 
-module.exports.OllamaAiGetResponseService = async data => {
+module.exports.OllamaAiGetResponseService = async (data) => {
   const url = 'http://localhost:11434/api/generate';
   const question = data.prompt;
   const userId = data.userId;
@@ -117,16 +24,30 @@ module.exports.OllamaAiGetResponseService = async data => {
     sessionId = generateSessionId(24); // Generate a session ID if not provided
   }
 
-  const resData = {
-    model: 'llama3',
-    prompt: question,
-    stream: false,
-  };
-
   const session = await mongoose.startSession();
   session.startTransaction();
 
   try {
+    // Retrieve the existing AI session if it exists
+    let aiSession = await LlamaAiSession.findOne({
+      sessionId,
+      user: userId,
+    }).session(session);
+
+    // If the session exists, combine previous responses with the new prompt
+    let fullPrompt = question;
+    if (aiSession) {
+      const previousResponses = aiSession.responses.map(r => r.response).join('\n');
+      fullPrompt = `${previousResponses}\n${question}`;
+    }
+
+    // Send combined prompt to the AI model
+    const resData = {
+      model: 'llama3',
+      prompt: fullPrompt,
+      stream: false,
+    };
+
     const response = await axios.post(url, resData, {
       headers: { 'Content-Type': 'application/json' },
     });
@@ -141,11 +62,7 @@ module.exports.OllamaAiGetResponseService = async data => {
         created_at: new Date(),
       };
 
-      let aiSession = await LlamaAiSession.findOne({
-        sessionId,
-        user: userId,
-      }).session(session);
-
+      // If session doesn't exist, create a new one
       if (!aiSession) {
         aiSession = new LlamaAiSession({
           user: userId,
@@ -159,6 +76,7 @@ module.exports.OllamaAiGetResponseService = async data => {
           { session },
         );
       } else {
+        // If session exists, append the new response
         aiSession.responses.push(responseData);
         await aiSession.save({ session });
       }
@@ -179,6 +97,7 @@ module.exports.OllamaAiGetResponseService = async data => {
   } catch (error) {
     await session.abortTransaction();
     session.endSession();
+
     console.error('Error occurred while fetching AI response:', error);
     return {
       statusCode: httpStatus.INTERNAL_SERVER_ERROR,
@@ -188,6 +107,88 @@ module.exports.OllamaAiGetResponseService = async data => {
     };
   }
 };
+
+// module.exports.OllamaAiGetResponseService = async data => {
+//   const url = 'http://localhost:11434/api/generate';
+//   const question = data.prompt;
+//   const userId = data.userId;
+//   let sessionId = data.sessionId;
+
+//   if (!sessionId) {
+//     sessionId = generateSessionId(24); // Generate a session ID if not provided
+//   }
+
+//   const resData = {
+//     model: 'llama3',
+//     prompt: question,
+//     stream: false,
+//   };
+
+//   const session = await mongoose.startSession();
+//   session.startTransaction();
+
+//   try {
+//     const response = await axios.post(url, resData, {
+//       headers: { 'Content-Type': 'application/json' },
+//     });
+
+//     if (response.status === 200) {
+//       const responseData = {
+//         response: response.data?.response,
+//         prompt: question,
+//         done: response.data.done,
+//         total_duration: response.data?.total_duration,
+//         load_duration: response.data?.load_duration,
+//         created_at: new Date(),
+//       };
+
+//       let aiSession = await LlamaAiSession.findOne({
+//         sessionId,
+//         user: userId,
+//       }).session(session);
+
+//       if (!aiSession) {
+//         aiSession = new LlamaAiSession({
+//           user: userId,
+//           sessionId,
+//           responses: [responseData],
+//         });
+//         await aiSession.save({ session });
+//         await UserModel.findByIdAndUpdate(
+//           userId,
+//           { $push: { llamaAiSessions: aiSession._id } },
+//           { session },
+//         );
+//       } else {
+//         aiSession.responses.push(responseData);
+//         await aiSession.save({ session });
+//       }
+
+//       await session.commitTransaction();
+//       session.endSession();
+
+//       return {
+//         statusCode: httpStatus.OK,
+//         success: true,
+//         message: 'AI response saved successfully',
+//         sessionId,
+//         responseData,
+//       };
+//     } else {
+//       throw new Error('Failed to get AI response');
+//     }
+//   } catch (error) {
+//     await session.abortTransaction();
+//     session.endSession();
+//     console.error('Error occurred while fetching AI response:', error);
+//     return {
+//       statusCode: error.response?.status || httpStatus.INTERNAL_SERVER_ERROR,
+//       success: false,
+//       message: 'An error occurred while fetching AI response',
+//       error: error.message,
+//     };
+//   }
+// };
 
 // module.exports.getAiResponsesBySession = async sessionId => {
 //   const sessionData = await LlamaAiSession.findOne({
@@ -337,12 +338,6 @@ module.exports.getSingleAiResService = async sessionId => {
 
   return result;
 };
-
-
-
-
-
-
 
 // // Initialize OpenAI API with your API key
 // const openai = new OpenAI({
