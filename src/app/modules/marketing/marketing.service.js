@@ -3,6 +3,7 @@ const UserModel = require('../auth/auth.model');
 const {
   sendMailWithMailGun,
 } = require('../../middlewares/sendEmail/sendMailWithMailGun');
+const httpStatus = require('http-status');
 
 exports.inviteFriendService = async (userId, email) => {
   const session = await mongoose.startSession();
@@ -12,12 +13,14 @@ exports.inviteFriendService = async (userId, email) => {
     const invitedUser = await UserModel.findOne({ email: email }).session(
       session,
     );
-    const user = await UserModel.findOne({ email: email }).session(session);
+    const user = await UserModel.findOne({ _id: userId }).session(session);
+
+    console.log(user, 'userrrrrrrrr');
 
     if (invitedUser) {
       await session.abortTransaction();
       session.endSession();
-      return { error: 'User already registered with Inso.ai' };
+      return { status: 403, message: 'User already registered with Inso.ai' };
     }
 
     const mailData = {
@@ -29,12 +32,12 @@ exports.inviteFriendService = async (userId, email) => {
               <div style="text-align: center; padding: 20px 0;">
                 <img src="https://i.ibb.co/cg3mYF5/vector-black-logo.jpg" alt="InsoAi Logo" style="width: 75px; height: 70px;  border-radius: 50%;" />
               </div>
-              <h1 style="color: #333333; text-align: center; font-size: 24px;">You're Invited to InsoAi!</h1>
+              <h1 style="color: #333333; text-align: center; font-size: 24px;">You are invited to join INSO AI</h1>
               <p style="color: #555555; font-size: 16px; text-align: center;">
                 Hello!
               </p>
                <p style="color: #555555; font-size: 16px; text-align: center; margin: 10px 0;">
-                Your friend ${user?.username} has personally invited you to join <strong>InsoAi</strong> – a cutting-edge platform where innovation meets intelligence. We believe you'll love being a part of this exciting journey!
+                Your friend <strong>${user?.username}</strong> has personally invited you to join <strong>InsoAi</strong> – a cutting-edge platform where innovation meets intelligence. We believe you'll love being a part of this exciting journey!
                </p>
               <p style="color: #555555; font-size: 16px; text-align: center; margin: 10px 0;">
                 InsoAi is designed to empower you with the latest AI-driven solutions, helping you achieve more in less time. Whether you're exploring new ideas or enhancing your existing projects, InsoAi has something for everyone.
