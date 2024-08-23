@@ -118,7 +118,7 @@ module.exports.OllamaAiGetResponseService = async data => {
   }
 
   const resData = {
-    model: 'llama3:8b',
+    model: 'llama3:latest',
     prompt: question,
     stream: false,
   };
