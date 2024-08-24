@@ -58,17 +58,16 @@ module.exports.forgetPassOtpTemplate = async (email, user, OTP) => {
   return mailData;
 };
 
-
-module.exports.deleteUserOtpTemplate = async (email, user, OTP) => {
+module.exports.deleteUserOtpTemplate = async (user, OTP) => {
   const mailData = {
-    userEmail: user.email,
+    userEmail: user?.email,
     sub: 'Delete Account OTP',
     message: `
       <div style="max-width: 800px; font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f4; margin: auto; width: 50%;">
         <div style="max-width: 100%; background-color: #ffffff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); margin: auto; width: 90%;">
           <h2 style="color: #333333; text-align: center;">Verify Your OTP</h2>
           <p style="color: #666666; font-size: 18px;">
-            Dear ${user.username || 'User'},
+            Dear ${user?.username || 'User'},
           </p>
           <p style="color: #666666; font-size: 18px;">
             To proceed with deleting your account, please enter the following OTP:
