@@ -50,6 +50,7 @@ const UserSchema = new mongoose.Schema(
           enum: ['pending', 'accepted', 'rejected'],
           default: 'pending',
         },
+        createdAt: { type: Date, default: Date.now },
       },
     ],
     friends: [
@@ -84,8 +85,26 @@ UserSchema.methods.generateConfirmationToken = function () {
   return token;
 };
 
+UserSchema.methods.getFriendRequests = async function () {
+  return this.friendRequests;
+};
+
 // Methods to handle friend requests
 UserSchema.methods.sendFriendRequest = async function (receiverId) {
+  // Check if they are already friends
+  if (this.friends.includes(receiverId)) {
+    throw new Error('You are already friends with this user.');
+  }
+
+  // Check if a friend request has already been sent
+  const existingRequest = await UserModel.findOne({
+    _id: receiverId,
+    'friendRequests.sender': this._id,
+  });
+
+  if (existingRequest) {
+    throw new Error('Friend request already sent.');
+  }
   const request = {
     sender: this._id,
     status: 'pending',
@@ -94,7 +113,18 @@ UserSchema.methods.sendFriendRequest = async function (receiverId) {
     $push: { friendRequests: request },
   });
 
-  return request;
+  return { status: 'Success', message: 'Friend request sent successfully' };
+};
+
+UserSchema.methods.acceptFriendRequest = async function (senderId) {
+  await UserModel.findByIdAndUpdate(senderId, {
+    $push: { friends: this._id },
+  });
+  this.friends.push(senderId);
+  this.friendRequests = this.friendRequests.filter(
+    req => req.sender.toString() !== senderId.toString(),
+  );
+  await this.save();
 };
 
 // Before saving database

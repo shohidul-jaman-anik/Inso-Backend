@@ -1,7 +1,6 @@
 const UserModel = require('../auth/auth.model');
 const mongoose = require('mongoose');
 
-
 const searchFriendByUsernameService = async username => {
   const users = await UserModel.find({
     username: new RegExp(username, 'i'), // Case-insensitive search
@@ -12,10 +11,10 @@ const searchFriendByUsernameService = async username => {
 
 const sendFriendRequestService = async (userId, receiverId) => {
   // Check if userId is valid
-  if (!mongoose.Types.ObjectId.isValid(userId)) {
+  if (!mongoose.Types.ObjectId.isValid(userId) || !mongoose.Types.ObjectId.isValid(receiverId)) {
     return { status: 'Fail', message: 'Invalid user ID format' };
   }
-  const user = await UserModel.findOne({ _id: userId });
+  const user = await UserModel.findById(userId);
   if (!user) {
     throw new Error('User not found');
   }
@@ -24,8 +23,23 @@ const sendFriendRequestService = async (userId, receiverId) => {
   return result;
 };
 
+const getFriendRequestsService = async userId => {
+  if (!mongoose.Types.ObjectId.isValid(userId)) {
+    return { status: 'Fail', message: 'Invalid user ID format' };
+  }
+
+  const user = await UserModel.findById(userId);
+  if (!user) {
+    return { status: 'Fail', message: 'User not found' };
+  }
+
+  const friendRequests = await user.getFriendRequests();
+  return { status: 'Success', data: friendRequests };
+};
+
 
 module.exports.FriendConnectService = {
   searchFriendByUsernameService,
   sendFriendRequestService,
+  getFriendRequestsService,
 };

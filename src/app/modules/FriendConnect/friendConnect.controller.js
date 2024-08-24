@@ -53,7 +53,34 @@ const sendFriendRequest = async (req, res) => {
 };
 
 
+const getFriendRequests = async (req, res) => {
+    try {
+      const userId = req.params.id;
+      const result = await FriendConnectService.getFriendRequestsService(userId);
+  
+      if (result.status === 'Fail') {
+        return res.status(400).json({
+          status: 'Fail',
+          message: result.message,
+        });
+      }
+  
+      res.status(200).json({
+        status: 'Success',
+        message: 'Friend Requests Retrieved Successfully',
+        data: result.data,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        status: 'Fail',
+        message: "Couldn't Retrieve Friend Requests",
+        error: error.message,
+      });
+    }
+  };
+  
 module.exports.FriendConnectController = {
   searchFriendByUsername,
   sendFriendRequest,
+  getFriendRequests,
 };
