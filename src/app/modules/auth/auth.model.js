@@ -42,6 +42,23 @@ const UserSchema = new mongoose.Schema(
     llamaAiSessions: [
       { type: mongoose.Schema.Types.ObjectId, ref: 'LlamaAiSession' },
     ],
+    friendRequests: [
+      {
+        sender: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+        status: {
+          type: String,
+          enum: ['pending', 'accepted', 'rejected'],
+          default: 'pending',
+        },
+      },
+    ],
+    friends: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+      },
+    ],
+
     confirmationToken: String,
     confirmationTokenExpires: Date,
     resetPasswordOTP: String,
@@ -65,6 +82,19 @@ UserSchema.methods.generateConfirmationToken = function () {
   this.confirmationTokenExpires = date;
 
   return token;
+};
+
+// Methods to handle friend requests
+UserSchema.methods.sendFriendRequest = async function (receiverId) {
+  const request = {
+    sender: this._id,
+    status: 'pending',
+  };
+  await UserModel.findByIdAndUpdate(receiverId, {
+    $push: { friendRequests: request },
+  });
+
+  return request;
 };
 
 // Before saving database
