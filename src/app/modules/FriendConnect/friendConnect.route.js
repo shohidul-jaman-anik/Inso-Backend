@@ -8,7 +8,7 @@ router
 
 router
   .route('/:id/all-friend-request')
-  .get(FriendConnectController.getFriendRequests);
+  .get(FriendConnectController.getAllFriendRequest);
 
 router
   .route('/:userId/send-friend-request')

@@ -52,10 +52,11 @@ const sendFriendRequest = async (req, res) => {
   }
 };
 
-const getFriendRequests = async (req, res) => {
+const getAllFriendRequest = async (req, res) => {
   try {
     const userId = req.params.id;
-    const result = await FriendConnectService.getFriendRequestsService(userId);
+    const result =
+      await FriendConnectService.getAllFriendRequestsService(userId);
 
     if (result.status === 'Fail') {
       return res.status(400).json({
@@ -127,7 +128,7 @@ const rejectFriendRequest = async (req, res) => {
 module.exports.FriendConnectController = {
   searchFriendByUsername,
   sendFriendRequest,
-  getFriendRequests,
+  getAllFriendRequest,
   acceptFriendRequest,
   rejectFriendRequest,
 };

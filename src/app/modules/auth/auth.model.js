@@ -85,8 +85,15 @@ UserSchema.methods.generateConfirmationToken = function () {
   return token;
 };
 
-UserSchema.methods.getFriendRequests = async function () {
-  return this.friendRequests;
+UserSchema.methods.getAllFriendRequests = async function () {
+  const populatedFriendRequests = await UserModel.findById(this._id)
+    .populate({
+      path: 'friendRequests.sender',
+      select: 'firstName lastName username email profile', // Select the fields you want to include
+    })
+    .select('friendRequests'); // Only select the friendRequests field
+
+  return populatedFriendRequests.friendRequests;
 };
 
 // Methods to handle friend requests

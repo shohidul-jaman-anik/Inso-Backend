@@ -26,7 +26,7 @@ const sendFriendRequestService = async (userId, receiverId) => {
   return result;
 };
 
-const getFriendRequestsService = async userId => {
+const getAllFriendRequestsService = async userId => {
   if (!mongoose.Types.ObjectId.isValid(userId)) {
     return { status: 'Fail', message: 'Invalid user ID format' };
   }
@@ -36,7 +36,7 @@ const getFriendRequestsService = async userId => {
     return { status: 'Fail', message: 'User not found' };
   }
 
-  const friendRequests = await user.getFriendRequests();
+  const friendRequests = await user.getAllFriendRequests();
   return { status: 'Success', data: friendRequests };
 };
 
@@ -61,7 +61,7 @@ const rejectFriendRequestService = async (userId, receiverId) => {
 module.exports.FriendConnectService = {
   searchFriendByUsernameService,
   sendFriendRequestService,
-  getFriendRequestsService,
+  getAllFriendRequestsService,
   acceptFriendRequestService,
   rejectFriendRequestService,
 };
