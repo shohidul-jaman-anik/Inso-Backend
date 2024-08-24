@@ -313,7 +313,7 @@ const getUserByEmail = async (req, res, next) => {
         .send({ error: "Couldn't Find the User" });
     }
 
-    // Remove password from user
+    // Remove password, notes, and llamaAiSessions from user
     const { llamaAiSessions, notes, password, ...rest } = Object.assign(
       {},
       user.toJSON(),

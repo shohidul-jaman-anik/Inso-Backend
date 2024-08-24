@@ -52,4 +52,4 @@ exports.getAllUsersService = async (filters, paginationOptions) => {
 exports.deleteUserAccountService = async userId => {
     const result = await UserModel.deleteOne({ _id: userId });
     return result;
-  };
+};

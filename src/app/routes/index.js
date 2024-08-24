@@ -16,6 +16,7 @@ const smaugAiRoute = require('../modules/smaugAi/smaugAi.route');
 const suggestionAndReportRoute = require('../modules/suggestionsAndReport/suggestionsAndReport.route');
 const contactRoute = require('../modules/contact/contact.route');
 const marketingRoute = require('../modules/marketing/marketing.route');
+const friendConnectRoute = require('../modules/FriendConnect/friendConnect.route');
 
 const moduleRoutes = [
   {
@@ -77,6 +78,10 @@ const moduleRoutes = [
   {
     path: '/marketing',
     route: marketingRoute,
+  },
+  {
+    path: '/friend-connect',
+    route: friendConnectRoute,
   },
 ];
 
