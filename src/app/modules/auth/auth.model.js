@@ -127,6 +127,13 @@ UserSchema.methods.acceptFriendRequest = async function (senderId) {
   await this.save();
 };
 
+UserSchema.methods.rejectFriendRequest = async function (senderId) {
+  this.friendRequests = this.friendRequests.filter(
+    req => req.sender.toString() !== senderId.toString(),
+  );
+  await this.save();
+};
+
 // Before saving database
 UserSchema.pre('save', function () {
   console.log('Before saving database');

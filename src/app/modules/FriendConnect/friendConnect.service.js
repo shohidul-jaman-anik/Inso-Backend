@@ -11,7 +11,10 @@ const searchFriendByUsernameService = async username => {
 
 const sendFriendRequestService = async (userId, receiverId) => {
   // Check if userId is valid
-  if (!mongoose.Types.ObjectId.isValid(userId) || !mongoose.Types.ObjectId.isValid(receiverId)) {
+  if (
+    !mongoose.Types.ObjectId.isValid(userId) ||
+    !mongoose.Types.ObjectId.isValid(receiverId)
+  ) {
     return { status: 'Fail', message: 'Invalid user ID format' };
   }
   const user = await UserModel.findById(userId);
@@ -46,10 +49,19 @@ const acceptFriendRequestService = async (userId, receiverId) => {
   return result;
 };
 
+const rejectFriendRequestService = async (userId, receiverId) => {
+  const user = await UserModel.findOne({ _id: userId });
+  if (!user) {
+    throw new Error('User not found');
+  }
+  const result = await user.rejectFriendRequest(receiverId);
+  return result;
+};
 
 module.exports.FriendConnectService = {
   searchFriendByUsernameService,
   sendFriendRequestService,
   getFriendRequestsService,
   acceptFriendRequestService,
+  rejectFriendRequestService,
 };
