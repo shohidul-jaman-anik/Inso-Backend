@@ -37,9 +37,19 @@ const getFriendRequestsService = async userId => {
   return { status: 'Success', data: friendRequests };
 };
 
+const acceptFriendRequestService = async (userId, receiverId) => {
+  const user = await UserModel.findOne({ _id: userId });
+  if (!user) {
+    throw new Error('User not found');
+  }
+  const result = await user.acceptFriendRequest(receiverId);
+  return result;
+};
+
 
 module.exports.FriendConnectService = {
   searchFriendByUsernameService,
   sendFriendRequestService,
   getFriendRequestsService,
+  acceptFriendRequestService,
 };

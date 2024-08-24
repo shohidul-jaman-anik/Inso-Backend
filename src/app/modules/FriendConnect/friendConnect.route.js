@@ -6,12 +6,18 @@ router
   .route('/find-friend')
   .get(FriendConnectController.searchFriendByUsername);
 
+  router
+  .route('/:id/all-friend-request')
+  .get(FriendConnectController.getFriendRequests);
 
 
 router
-  .route('/:userId/friend-request')
+  .route('/:userId/send-friend-request')
   .post(FriendConnectController.sendFriendRequest);
 
+router
+  .route('/:userId/accept-friend-request')
+  .post(FriendConnectController.acceptFriendRequest);
 
 
 module.exports = router;

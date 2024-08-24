@@ -79,8 +79,35 @@ const getFriendRequests = async (req, res) => {
     }
   };
   
+
+const acceptFriendRequest = async (req, res) => {
+  try {
+    const userId = req.params?.userId;
+    const receiverId = req.body.receiverId;
+    const result = await FriendConnectService.acceptFriendRequestService(
+      userId,
+      receiverId,
+    );
+
+    res.status(200).json({
+      status: 'Success',
+      message: 'Accept Friend Request Successfully',
+      data: result,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      status: 'Fail',
+      message: "Couldn't Accept Friend Request",
+      error: error.message,
+    });
+  }
+};
+
+
+
 module.exports.FriendConnectController = {
   searchFriendByUsername,
   sendFriendRequest,
   getFriendRequests,
+  acceptFriendRequest,
 };
