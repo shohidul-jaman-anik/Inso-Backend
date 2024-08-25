@@ -1,26 +1,17 @@
 const httpStatus = require('http-status');
-const {
-  addTaskServices,
-  getTaskServiceById,
-  updateTaskService,
-  deleteTaskService,
-  getAllTaskServiceById,
-  bulkDeleteTaskService,
-} = require('./notes.service');
+const { NoteService } = require('./notes.service');
+
 // const { catchAsync } = require('../../../shared/catchAsync');
 // const { sendResponse } = require('../../../shared/sendResponse');
 const { default: mongoose } = require('mongoose');
 const { sendResponse } = require('../../../shared/sendResponse');
 const { catchAsync } = require('../../../shared/catchAsync');
 
-
-
-
-module.exports.addTask = catchAsync(async (req, res) => {
+const addTask = catchAsync(async (req, res) => {
   // console.log(req.body, "blog dataaaa");
   const data = req.body;
   const userId = req.body?.userId;
-  const result = await addTaskServices(userId, data);
+  const result = await NoteService.addNoteServices(userId, data);
 
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
@@ -30,10 +21,10 @@ module.exports.addTask = catchAsync(async (req, res) => {
   });
 });
 
-module.exports.getAllTask = catchAsync(async (req, res) => {
+const getAllTask = catchAsync(async (req, res) => {
   const userId = req.params.userId;
   console.log(userId, 'all taskk userId');
-  const result = await getAllTaskServiceById(userId);
+  const result = await NoteService.getAllNoteServiceById(userId);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -43,11 +34,11 @@ module.exports.getAllTask = catchAsync(async (req, res) => {
   });
 });
 
-module.exports.getTaskById = catchAsync(async (req, res) => {
+const getTaskById = catchAsync(async (req, res) => {
   const { id } = req.params;
   console.log(id, 'taskk idddd');
 
-  const result = await getTaskServiceById(id);
+  const result = await NoteService.getNoteServiceById(id);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -57,7 +48,7 @@ module.exports.getTaskById = catchAsync(async (req, res) => {
   });
 });
 
-exports.updateTask = catchAsync(async (req, res) => {
+const updateTask = catchAsync(async (req, res) => {
   const { id } = req.params;
   const result = await updateTaskService(id, req.body);
 
@@ -69,7 +60,7 @@ exports.updateTask = catchAsync(async (req, res) => {
   });
 });
 
-exports.deleteTask = catchAsync(async (req, res) => {
+const deleteTask = catchAsync(async (req, res) => {
   const { id } = req.params;
   const result = await deleteTaskService(id);
 
@@ -88,19 +79,16 @@ exports.deleteTask = catchAsync(async (req, res) => {
   });
 });
 
-
-exports.bulkDeleteTask = catchAsync(async (req, res) => {
-
+const bulkDeleteTask = catchAsync(async (req, res) => {
   const ids = req.body?.ids || [];
   console.log(ids, 'controller idddddddddddd');
 
   // Validate IDs
   if (!ids.every(id => mongoose.Types.ObjectId.isValid(id))) {
-    throw { message: "Invalid IDs provided" };
+    throw { message: 'Invalid IDs provided' };
   }
 
   const result = await bulkDeleteTaskService(ids);
-
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -110,4 +98,11 @@ exports.bulkDeleteTask = catchAsync(async (req, res) => {
   });
 });
 
-
+module.exports.NoteController = {
+  addTask,
+  getAllTask,
+  getTaskById,
+  updateTask,
+  deleteTask,
+  bulkDeleteTask,
+};

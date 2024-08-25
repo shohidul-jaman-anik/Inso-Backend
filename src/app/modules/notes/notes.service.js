@@ -3,7 +3,7 @@ const Notes = require('./notes.model');
 const mongoose = require('mongoose');
 const ObjectId = mongoose.Types.ObjectId;
 
-module.exports.addTaskServices = async (userId, data) => {
+const addNoteServices = async (userId, data) => {
   const session = await mongoose.startSession();
   session.startTransaction();
 
@@ -31,7 +31,7 @@ module.exports.addTaskServices = async (userId, data) => {
   }
 };
 
-module.exports.getAllTaskServiceById = async id => {
+const getAllNoteServiceById = async id => {
   // const result = await Notes.find({ userId: id }).populate({
   //   path: 'userId',
   //   select: '-password -wishlist -task -role -contract', // Exclude the 'password' field
@@ -65,7 +65,7 @@ module.exports.getAllTaskServiceById = async id => {
   return result;
 };
 
-module.exports.getTaskServiceById = async id => {
+const getNoteServiceById = async id => {
   const result = await Notes.findOne({ _id: id }).populate({
     path: 'userId',
     select: '-password -wishlist -task -role -contract', // Exclude the 'password' field
@@ -74,7 +74,7 @@ module.exports.getTaskServiceById = async id => {
   return result;
 };
 
-module.exports.updateTaskService = async (storeId, data) => {
+const updateNoteService = async (storeId, data) => {
   const result = await Notes.updateOne(
     { _id: storeId },
     { $set: data },
@@ -84,7 +84,7 @@ module.exports.updateTaskService = async (storeId, data) => {
   return result;
 };
 
-exports.deleteTaskService = async id => {
+const deleteNoteService = async id => {
   try {
     // Step 1: Find the Notes document and its userId
     const note = await Notes.findById(id);
@@ -114,7 +114,7 @@ exports.deleteTaskService = async id => {
   }
 };
 
-exports.bulkDeleteTaskService = async ids => {
+const bulkDeleteNoteService = async ids => {
   console.log(ids, 'idssssssss');
   const result = await Notes.deleteMany({ _id: { $in: ids } });
 
@@ -126,4 +126,13 @@ exports.bulkDeleteTaskService = async ids => {
 
   console.log(result);
   return result;
+};
+
+module.exports.NoteService = {
+  addNoteServices,
+  getAllNoteServiceById,
+  getNoteServiceById,
+  updateNoteService,
+  deleteNoteService,
+  bulkDeleteNoteService,
 };
