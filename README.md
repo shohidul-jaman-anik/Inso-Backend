@@ -50,7 +50,7 @@ INSO AI is a powerful AI-driven platform designed to revolutionize content creat
 🚀 **Getting Started**
 
 ### **Prerequisites**
-- **Node.js (v14+):** Required for running the platform.
+- **Node.js (v18+):** Required for running the platform.
 - **Docker:** For deployment in containerized environments.
 - **MongoDB:** To manage and store data.
 - **Redis:** For caching and session management.
