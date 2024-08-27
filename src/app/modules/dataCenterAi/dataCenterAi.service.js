@@ -255,7 +255,7 @@ exports.deleteOneLlamaAiSession = async sessionId => {
     _id: sessionId,
   });
 
-  console.log(deleteResult, 'deleteResult deleteResult');
+
 
   // Check if the LlamaAiSession was successfully deleted
   if (deleteResult.deletedCount === 1) {
