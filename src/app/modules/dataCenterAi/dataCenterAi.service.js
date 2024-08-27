@@ -13,7 +13,6 @@ const cron = require('node-cron');
 // const { OpenAI } = require('openai');
 // const config = require('../../../../config');
 
-
 // module.exports.OllamaAiGetResponseService = async (data) => {
 //   const url = 'http://localhost:11434/api/generate';
 //   const question = data.prompt;
@@ -178,14 +177,26 @@ module.exports.OllamaAiGetResponseService = async data => {
       throw new Error('Failed to get AI response');
     }
   } catch (error) {
+    // await session.abortTransaction();
+    // session.endSession();
+    // console.error('Error occurred while fetching AI response:', error);
+    // return {
+    //   statusCode: error.response?.status || httpStatus.INTERNAL_SERVER_ERROR,
+    //   success: false,
+    //   message: 'An error occurred while fetching AI response',
+    //   error: error.message,
+    // };
     await session.abortTransaction();
     session.endSession();
+
+    // Log the entire error object for more details
     console.error('Error occurred while fetching AI response:', error);
+
     return {
       statusCode: error.response?.status || httpStatus.INTERNAL_SERVER_ERROR,
       success: false,
       message: 'An error occurred while fetching AI response',
-      error: error.message,
+      error: error.message || 'Unknown error occurred', // Capture the error message or provide a default
     };
   }
 };
