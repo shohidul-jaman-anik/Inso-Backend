@@ -33,6 +33,10 @@ const UserSchema = new mongoose.Schema(
       default: 'unauthorized',
     },
     profile: { type: String },
+    isProfileComplete: {
+      type: Boolean,
+      default: false,
+    },
     notes: [
       {
         type: mongoose.Schema.Types.ObjectId,
