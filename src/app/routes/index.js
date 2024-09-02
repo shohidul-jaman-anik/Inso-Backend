@@ -17,6 +17,8 @@ const suggestionAndReportRoute = require('../modules/suggestionsAndReport/sugges
 const contactRoute = require('../modules/contact/contact.route');
 const marketingRoute = require('../modules/marketing/marketing.route');
 const friendConnectRoute = require('../modules/FriendConnect/friendConnect.route');
+const subscriptionRoute = require('../modules/subscription/subscription.route');
+
 
 const moduleRoutes = [
   {
@@ -82,6 +84,10 @@ const moduleRoutes = [
   {
     path: '/friend-connect',
     route: friendConnectRoute,
+  },
+  {
+    path: '/stripe',
+    route: subscriptionRoute,
   },
 ];
 
