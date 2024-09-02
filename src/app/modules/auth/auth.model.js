@@ -37,6 +37,13 @@ const UserSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    plan: { type: String, enum: ['free', 'premium'], default: 'free' },
+    customerId: { type: String, unique: true },
+    paymentStatus: {
+      type: String,
+      enum: ['active', 'inactive', 'pending'],
+      default: 'inactive',
+    },
     notes: [
       {
         type: mongoose.Schema.Types.ObjectId,
