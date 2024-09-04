@@ -22,76 +22,71 @@ const io = socketIo(server, {
   },
 });
 
+
 io.on('connection', socket => {
   console.log('A client connected:', socket.id);
 
   socket.on('ask_question', async data => {
     const { prompt, userId, sessionId } = data;
-    const currentSessionId = sessionId || generateSessionId(24); // Generate a session ID if not provided
+    const currentSessionId = sessionId || generateSessionId(24);
 
     // Immediately send the user's question to the client
     socket.emit('question_received', {
       prompt,
-      userId,
-      sessionId: currentSessionId,
+      // userId,
+      // sessionId: currentSessionId,
     });
 
-    // Process the AI response asynchronously
-    (async () => {
-      const resData = {
-        model: 'llama3:70b',
+    const session = await mongoose.startSession();
+    session.startTransaction();
+
+    try {
+      const response = await axios.post(
+        'http://localhost:11434/api/generate',
+        { model: 'llama3', prompt, stream: true },
+        { headers: { 'Content-Type': 'application/json' }, responseType: 'stream' }
+      );
+
+      let aiSession = await LlamaAiSession.findOne({
+        sessionId: currentSessionId,
+        user: userId,
+      })
+
+      if (!aiSession) {
+        aiSession = new LlamaAiSession({
+          user: userId,
+          sessionId: currentSessionId,
+          responses: [],
+        });
+        await aiSession.save({ session });
+        await UserModel.findByIdAndUpdate(
+          userId,
+          { $push: { llamaAiSessions: aiSession._id } },
+          { session }
+        );
+      }
+
+      let responseData = {
+        response: '',
         prompt,
-        stream: false,
+        done: false,
+        total_duration: 0,
+        load_duration: 0,
+        created_at: new Date(),
       };
 
-      const session = await mongoose.startSession();
-      session.startTransaction();
+      response.data.on('data', chunk => {
+        responseData.response += chunk.toString();
+        socket.emit('response_chunk_received', { chunk: chunk.toString() });
+      });
 
-      try {
-        const response = await axios.post(
-          'http://localhost:11434/api/generate',
-          resData,
-          {
-            headers: { 'Content-Type': 'application/json' },
-          },
-        );
-        console.log(response,'responseeeeeee');
-        if (response.status === 200) {
-          const responseData = {
-            response: response.data?.response,
-            prompt,
-            done: response.data.done,
-            total_duration: response.data?.total_duration,
-            load_duration: response.data?.load_duration,
-            created_at: new Date(),
-          };
-
-          let aiSession = await LlamaAiSession.findOne({
-            sessionId: currentSessionId,
-            user: userId,
-          }).session(session);
-
-          if (!aiSession) {
-            aiSession = new LlamaAiSession({
-              user: userId,
-              sessionId: currentSessionId,
-              responses: [responseData],
-            });
-            await aiSession.save({ session });
-            await UserModel.findByIdAndUpdate(
-              userId,
-              { $push: { llamaAiSessions: aiSession._id } },
-              { session },
-            );
-          } else {
-            aiSession.responses.push(responseData);
-            await aiSession.save({ session });
-          }
-
+      response.data.on('end', async () => {
+        try {
+          responseData.done = true;
+          aiSession.responses.push(responseData);
+          await aiSession.save({ session });
+          // Commit transaction here
           await session.commitTransaction();
-          session.endSession();
-
-          // Send the AI response to the client
           socket.emit('response_received', {
             statusCode: 200,
             success: true,
@@ -99,30 +94,153 @@ io.on('connection', socket => {
             sessionId: currentSessionId,
             responseData,
           });
-        } else {
-          throw new Error('Failed to get AI response');
+        } catch (commitError) {
+          console.error('Error during saving and committing transaction:', commitError);
+          // No rollback here; handle manually if needed
+          socket.emit('response_received', {
+            statusCode: 500,
+            success: false,
+            message: 'Failed to save AI response',
+            error: commitError.message || 'Unknown error occurred',
+          });
+        } finally {
+          session.endSession();
         }
-      } catch (error) {
-        await session.abortTransaction();
-        session.endSession();
+      });
 
-        console.error('Error occurred while fetching AI response:', error);
-
-        // Send error message to the client
+      response.data.on('error', async (error) => {
+        console.error('Stream error:', error);
+        // No rollback here; handle manually if needed
         socket.emit('response_received', {
-          statusCode: error.response?.status || 500,
+          statusCode: 500,
           success: false,
-          message: 'An error occurred while fetching AI response',
+          message: 'An error occurred while processing the AI response',
           error: error.message || 'Unknown error occurred',
         });
-      }
-    })();
+        session.endSession();
+      });
+
+    } catch (error) {
+      console.error('Error occurred while fetching AI response:', error);
+      // No rollback here; handle manually if needed
+      socket.emit('response_received', {
+        statusCode: error.response?.status || 500,
+        success: false,
+        message: 'An error occurred while fetching AI response',
+        error: error.message || 'Unknown error occurred',
+      });
+      session.endSession();
+    }
   });
 
   socket.on('disconnect', () => {
     console.log('Client disconnected:', socket.id);
   });
 });
+
+
+
+// io.on('connection', socket => {
+//   console.log('A client connected:', socket.id);
+
+//   socket.on('ask_question', async data => {
+//     const { prompt, userId, sessionId } = data;
+//     const currentSessionId = sessionId || generateSessionId(24); // Generate a session ID if not provided
+
+//     // Immediately send the user's question to the client
+//     socket.emit('question_received', {
+//       prompt,
+//       userId,
+//       sessionId: currentSessionId,
+//     });
+
+//     // Process the AI response asynchronously
+//     (async () => {
+//       const resData = {
+//         model: 'llama3',
+//         prompt,
+//         stream: true,
+//       };
+
+//       const session = await mongoose.startSession();
+//       session.startTransaction();
+
+//       try {
+//         const response = await axios.post(
+//           'http://localhost:11434/api/generate',
+//           resData,
+//           {
+//             headers: { 'Content-Type': 'application/json' },
+//           },
+//         );
+//         console.log(response,'responseeeeeee');
+//         if (response.status === 200) {
+//           const responseData = {
+//             response: response.data?.response,
+//             prompt,
+//             done: response.data.done,
+//             total_duration: response.data?.total_duration,
+//             load_duration: response.data?.load_duration,
+//             created_at: new Date(),
+//           };
+
+//           let aiSession = await LlamaAiSession.findOne({
+//             sessionId: currentSessionId,
+//             user: userId,
+//           }).session(session);
+
+//           if (!aiSession) {
+//             aiSession = new LlamaAiSession({
+//               user: userId,
+//               sessionId: currentSessionId,
+//               responses: [responseData],
+//             });
+//             await aiSession.save({ session });
+//             await UserModel.findByIdAndUpdate(
+//               userId,
+//               { $push: { llamaAiSessions: aiSession._id } },
+//               { session },
+//             );
+//           } else {
+//             aiSession.responses.push(responseData);
+//             await aiSession.save({ session });
+//           }
+
+//           await session.commitTransaction();
+//           session.endSession();
+
+//           // Send the AI response to the client
+//           socket.emit('response_received', {
+//             statusCode: 200,
+//             success: true,
+//             message: 'AI response saved successfully',
+//             sessionId: currentSessionId,
+//             responseData,
+//           });
+//         } else {
+//           throw new Error('Failed to get AI response');
+//         }
+//       } catch (error) {
+//         await session.abortTransaction();
+//         session.endSession();
+
+//         console.error('Error occurred while fetching AI response:', error);
+
+//         // Send error message to the client
+//         socket.emit('response_received', {
+//           statusCode: error.response?.status || 500,
+//           success: false,
+//           message: 'An error occurred while fetching AI response',
+//           error: error.message || 'Unknown error occurred',
+//         });
+//       }
+//     })();
+//   });
+
+//   socket.on('disconnect', () => {
+//     console.log('Client disconnected:', socket.id);
+//   });
+// });
 server.listen(8080, () => {
   console.log('Server is running on port 8080');
 });
