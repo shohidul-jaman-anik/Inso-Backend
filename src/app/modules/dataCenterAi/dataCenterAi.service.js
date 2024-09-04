@@ -39,7 +39,7 @@ io.on('connection', (socket) => {
     // Process the AI response asynchronously
     (async () => {
       const resData = {
-        model: 'llama3',
+        model: 'llama3:70b',
         prompt,
         stream: false,
       };
