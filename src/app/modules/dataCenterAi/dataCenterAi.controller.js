@@ -15,7 +15,7 @@ let socket; // Define socket globally to reuse the connection
 
 const getSocketClient = () => {
   if (!socket) {
-    socket = io('https://insocloud.com', {
+    socket = io('http://localhost:8080', {
       transports: ['websocket'],
       reconnection: true,
     });
