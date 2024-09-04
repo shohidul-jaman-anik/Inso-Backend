@@ -22,10 +22,10 @@ const io = socketIo(server, {
   },
 });
 
-io.on('connection', (socket) => {
+io.on('connection', socket => {
   console.log('A client connected:', socket.id);
 
-  socket.on('ask_question', async (data) => {
+  socket.on('ask_question', async data => {
     const { prompt, userId, sessionId } = data;
     const currentSessionId = sessionId || generateSessionId(24); // Generate a session ID if not provided
 
@@ -48,10 +48,14 @@ io.on('connection', (socket) => {
       session.startTransaction();
 
       try {
-        const response = await axios.post('http://localhost:11434/api/generate', resData, {
-          headers: { 'Content-Type': 'application/json' },
-        });
-
+        const response = await axios.post(
+          'http://localhost:11434/api/generate',
+          resData,
+          {
+            headers: { 'Content-Type': 'application/json' },
+          },
+        );
+        console.log(response,'responseeeeeee');
         if (response.status === 200) {
           const responseData = {
             response: response.data?.response,
