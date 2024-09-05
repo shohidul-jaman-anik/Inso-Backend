@@ -13,16 +13,14 @@ const cron = require('node-cron');
 // const { OpenAI } = require('openai');
 // const config = require('../../../../config');
 const socketIo = require('socket.io');
-const server = http.createServer();
+const server = http.createServer(); // No need to create an Express app here
 
 const io = socketIo(server, {
   cors: {
-    origin: '*', // Allow all origins, or specify a domain for security
+    origin: 'https://insocloud.com', // Restrict to your domain
     methods: ['GET', 'POST'],
   },
 });
-
-
 io.on('connection', socket => {
   console.log('A client connected:', socket.id);
 
@@ -44,13 +42,16 @@ io.on('connection', socket => {
       const response = await axios.post(
         'http://localhost:11434/api/generate',
         { model: 'llama3', prompt, stream: true },
-        { headers: { 'Content-Type': 'application/json' }, responseType: 'stream' }
+        {
+          headers: { 'Content-Type': 'application/json' },
+          responseType: 'stream',
+        },
       );
 
       let aiSession = await LlamaAiSession.findOne({
         sessionId: currentSessionId,
         user: userId,
-      })
+      });
 
       if (!aiSession) {
         aiSession = new LlamaAiSession({
@@ -62,7 +63,7 @@ io.on('connection', socket => {
         await UserModel.findByIdAndUpdate(
           userId,
           { $push: { llamaAiSessions: aiSession._id } },
-          { session }
+          { session },
         );
       }
 
@@ -95,7 +96,10 @@ io.on('connection', socket => {
             responseData,
           });
         } catch (commitError) {
-          console.error('Error during saving and committing transaction:', commitError);
+          console.error(
+            'Error during saving and committing transaction:',
+            commitError,
+          );
           // No rollback here; handle manually if needed
           socket.emit('response_received', {
             statusCode: 500,
@@ -108,7 +112,7 @@ io.on('connection', socket => {
         }
       });
 
-      response.data.on('error', async (error) => {
+      response.data.on('error', async error => {
         console.error('Stream error:', error);
         // No rollback here; handle manually if needed
         socket.emit('response_received', {
@@ -119,7 +123,6 @@ io.on('connection', socket => {
         });
         session.endSession();
       });
-
     } catch (error) {
       console.error('Error occurred while fetching AI response:', error);
       // No rollback here; handle manually if needed
@@ -138,9 +141,8 @@ io.on('connection', socket => {
   });
 });
 
-
 server.listen(8080, () => {
-  console.log('Server is running on port 8080');
+  console.log('Socket.IO server running on port 8080');
 });
 
 // module.exports.OllamaAiGetResponseService = async data => {
@@ -468,17 +470,6 @@ module.exports.getSingleAiResService = async sessionId => {
 //     };
 //   }
 // };
-
-
-
-
-
-
-
-
-
-
-
 
 // io.on('connection', socket => {
 //   console.log('A client connected:', socket.id);

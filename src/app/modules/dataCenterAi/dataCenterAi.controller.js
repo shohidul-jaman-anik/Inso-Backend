@@ -13,15 +13,18 @@ const io = require('socket.io-client');
 
 let socket; // Define socket globally to reuse the connection
 
+const SOCKET_SERVER_URL = "https://insocloud.com"; // Use the same base URL as your app
+
 const getSocketClient = () => {
   if (!socket) {
-    socket = io('http://localhost:8080', {
+    socket = io(SOCKET_SERVER_URL, {
       transports: ['websocket'],
       reconnection: true,
     });
   }
   return socket;
 };
+
 
 exports.OllamaAiGetResponse = catchAsync(async (req, res) => {
   const { prompt, userId, sessionId } = req.body;
