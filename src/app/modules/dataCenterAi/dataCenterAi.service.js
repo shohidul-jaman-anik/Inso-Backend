@@ -41,7 +41,7 @@ io.on('connection', socket => {
     try {
       const response = await axios.post(
         'http://localhost:11434/api/generate',
-        { model: 'llama3', prompt, stream: true },
+        { model: 'llama3:70b', prompt, stream: true },
         {
           headers: { 'Content-Type': 'application/json' },
           responseType: 'stream',
