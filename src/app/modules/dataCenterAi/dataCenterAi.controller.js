@@ -13,7 +13,7 @@ const io = require('socket.io-client');
 
 let socket; // Define socket globally to reuse the connection
 
-const SOCKET_SERVER_URL = "https://insocloud.com"; // Use the same base URL as your app
+const SOCKET_SERVER_URL = "http://localhost:8080"; // Use the same base URL as your app
 
 const getSocketClient = () => {
   if (!socket) {
