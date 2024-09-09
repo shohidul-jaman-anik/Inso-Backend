@@ -13,7 +13,11 @@ router
 
 router
   .route('/get-response-from-db/:userId')
-  .get(ollamaController.OllamaAiGetResponseFromDb);
+  .get(ollamaController.OllamaAiGetResponseFromDbByUserId);
+
+router
+  .route('/get-response-by-sessionid/:sessionId')
+  .get(ollamaController.OllamaAiGetResponseFromDbBySessionId);
 
 router
   .route('/delete-all-response-from-db/:userId')

@@ -8,6 +8,7 @@ const {
   deleteAllAiResponsesService,
   deleteOneLlamaAiSession,
   getSingleAiResService,
+  getAiResponsesByUserId,
 } = require('./dataCenterAi.service');
 const io = require('socket.io-client');
 
@@ -97,8 +98,22 @@ exports.OllamaAiGetResponse = catchAsync(async (req, res) => {
 
 // });
 
-exports.OllamaAiGetResponseFromDb = catchAsync(async (req, res) => {
+exports.OllamaAiGetResponseFromDbByUserId = catchAsync(async (req, res) => {
   const id = req.params?.userId;
+  console.log(id, 'session');
+
+  const responseData = await getAiResponsesByUserId(id);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Get Response successfully',
+    data: responseData,
+  });
+});
+
+exports.OllamaAiGetResponseFromDbBySessionId = catchAsync(async (req, res) => {
+  const id = req.params?.sessionId;
   console.log(id, 'session');
 
   const responseData = await getAiResponsesBySession(id);
