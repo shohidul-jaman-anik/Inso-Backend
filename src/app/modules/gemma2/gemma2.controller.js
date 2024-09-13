@@ -6,6 +6,7 @@ const {
   deleteAllAiResponsesService,
   getSingleAiResService,
   deleteOneGemma2Session,
+  GemmaAiGetResponseService,
 } = require('./gemma2.service');
 const io = require('socket.io-client');
 
@@ -72,6 +73,27 @@ exports.gemma2GetResponse = catchAsync(async (req, res) => {
   }
 });
 
+
+exports.Gemma2AiGetResponse = catchAsync(async (req, res) => {
+  const { prompt} = req.body;
+
+  if (!prompt) {
+    return sendResponse(res, {
+      statusCode: httpStatus.BAD_REQUEST,
+      success: false,
+      message: 'Prompt is required',
+    });
+  }
+
+   const result = await GemmaAiGetResponseService(prompt)
+
+   sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Get Response successfully',
+    data: result,
+  });
+});
 
 exports.gemma2GetResponseFromDb = catchAsync(async (req, res) => {
   const id = req.params?.userId;

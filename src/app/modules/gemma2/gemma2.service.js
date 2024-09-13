@@ -18,129 +18,151 @@ const io = socketIo(server, {
   },
 });
 
-io.on('connection', socket => {
-  console.log('A client connected:', socket.id);
+module.exports.GemmaAiGetResponseService = async prompt => {
+  const url = 'http://localhost:11434/api/generate';
 
-  socket.on('ask_question', async data => {
-    const { prompt, userId, sessionId } = data;
-    const currentSessionId = sessionId || generateSessionId(24);
+  const resData = {
+    model: 'gemma2:2b',
+    prompt, // prompt passed directly
+    stream: false,
+  };
 
-    // Immediately send the user's question to the client
-    socket.emit('question_received', {
-      prompt,
-      // userId,
-      // sessionId: currentSessionId,
+  try {
+    const response = await axios.post(url, resData, {
+      headers: { 'Content-Type': 'application/json' },
     });
 
-    const session = await mongoose.startSession();
-    session.startTransaction();
+    // Return only the relevant data, not the entire response object
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching response:', error);
+    throw new Error('Error communicating with the AI service');
+  }
+};
 
-    try {
-      const response = await axios.post(
-        'http://localhost:11434/api/generate',
-        { model: 'gemma2:2b', prompt, stream: true },
-        {
-          headers: { 'Content-Type': 'application/json' },
-          responseType: 'stream',
-        },
-      );
+// io.on('connection', socket => {
+//   console.log('A client connected:', socket.id);
 
-      let aiSession = await Gemma2AiSession.findOne({
-        sessionId: currentSessionId,
-        user: userId,
-      });
+//   socket.on('ask_question', async data => {
+//     const { prompt, userId, sessionId } = data;
+//     const currentSessionId = sessionId || generateSessionId(24);
 
-      if (!aiSession) {
-        aiSession = new Gemma2AiSession({
-          user: userId,
-          sessionId: currentSessionId,
-          responses: [],
-        });
-        await aiSession.save({ session });
-        await UserModel.findByIdAndUpdate(
-          userId,
-          { $push: { Gemma2AiSessions: aiSession._id } },
-          { session },
-        );
-      }
+//     // Immediately send the user's question to the client
+//     socket.emit('question_received', {
+//       prompt,
+//       // userId,
+//       // sessionId: currentSessionId,
+//     });
 
-      let responseData = {
-        response: '',
-        prompt,
-        done: false,
-        total_duration: 0,
-        load_duration: 0,
-        created_at: new Date(),
-      };
+//     const session = await mongoose.startSession();
+//     session.startTransaction();
 
-      response.data.on('data', chunk => {
-        responseData.response += chunk.toString();
-        socket.emit('response_chunk_received', {
-          chunk: chunk.toString(),
-          done: false,
-        });
-      });
+//     try {
+//       const response = await axios.post(
+//         'http://localhost:11434/api/generate',
+//         { model: 'gemma2:2b', prompt, stream: true },
+//         {
+//           headers: { 'Content-Type': 'application/json' },
+//           responseType: 'stream',
+//         },
+//       );
 
-      response.data.on('end', async () => {
-        try {
-          responseData.done = true;
-          aiSession.responses.push(responseData);
-          await aiSession.save({ session });
-          // Commit transaction here
-          await session.commitTransaction();
-          socket.emit('response_received', {
-            statusCode: 200,
-            success: true,
-            done: true,
-            message: 'AI response saved successfully',
-            sessionId: currentSessionId,
-            responseData,
-          });
-        } catch (commitError) {
-          console.error(
-            'Error during saving and committing transaction:',
-            commitError,
-          );
-          // No rollback here; handle manually if needed
-          socket.emit('response_received', {
-            statusCode: 500,
-            success: false,
-            message: 'Failed to save AI response',
-            error: commitError.message || 'Unknown error occurred',
-          });
-        } finally {
-          session.endSession();
-        }
-      });
+//       let aiSession = await Gemma2AiSession.findOne({
+//         sessionId: currentSessionId,
+//         user: userId,
+//       });
 
-      response.data.on('error', async error => {
-        console.error('Stream error:', error);
-        // No rollback here; handle manually if needed
-        socket.emit('response_received', {
-          statusCode: 500,
-          success: false,
-          message: 'An error occurred while processing the AI response',
-          error: error.message || 'Unknown error occurred',
-        });
-        session.endSession();
-      });
-    } catch (error) {
-      console.error('Error occurred while fetching AI response:', error);
-      // No rollback here; handle manually if needed
-      socket.emit('response_received', {
-        statusCode: error.response?.status || 500,
-        success: false,
-        message: 'An error occurred while fetching AI response',
-        error: error.message || 'Unknown error occurred',
-      });
-      session.endSession();
-    }
-  });
+//       if (!aiSession) {
+//         aiSession = new Gemma2AiSession({
+//           user: userId,
+//           sessionId: currentSessionId,
+//           responses: [],
+//         });
+//         await aiSession.save({ session });
+//         await UserModel.findByIdAndUpdate(
+//           userId,
+//           { $push: { Gemma2AiSessions: aiSession._id } },
+//           { session },
+//         );
+//       }
 
-  socket.on('disconnect', () => {
-    console.log('Client disconnected:', socket.id);
-  });
-});
+//       let responseData = {
+//         response: '',
+//         prompt,
+//         done: false,
+//         total_duration: 0,
+//         load_duration: 0,
+//         created_at: new Date(),
+//       };
+
+//       response.data.on('data', chunk => {
+//         responseData.response += chunk.toString();
+//         socket.emit('response_chunk_received', {
+//           chunk: chunk.toString(),
+//           done: false,
+//         });
+//       });
+
+//       response.data.on('end', async () => {
+//         try {
+//           responseData.done = true;
+//           aiSession.responses.push(responseData);
+//           await aiSession.save({ session });
+//           // Commit transaction here
+//           await session.commitTransaction();
+//           socket.emit('response_received', {
+//             statusCode: 200,
+//             success: true,
+//             done: true,
+//             message: 'AI response saved successfully',
+//             sessionId: currentSessionId,
+//             responseData,
+//           });
+//         } catch (commitError) {
+//           console.error(
+//             'Error during saving and committing transaction:',
+//             commitError,
+//           );
+//           // No rollback here; handle manually if needed
+//           socket.emit('response_received', {
+//             statusCode: 500,
+//             success: false,
+//             message: 'Failed to save AI response',
+//             error: commitError.message || 'Unknown error occurred',
+//           });
+//         } finally {
+//           session.endSession();
+//         }
+//       });
+
+//       response.data.on('error', async error => {
+//         console.error('Stream error:', error);
+//         // No rollback here; handle manually if needed
+//         socket.emit('response_received', {
+//           statusCode: 500,
+//           success: false,
+//           message: 'An error occurred while processing the AI response',
+//           error: error.message || 'Unknown error occurred',
+//         });
+//         session.endSession();
+//       });
+//     } catch (error) {
+//       console.error('Error occurred while fetching AI response:', error);
+//       // No rollback here; handle manually if needed
+//       socket.emit('response_received', {
+//         statusCode: error.response?.status || 500,
+//         success: false,
+//         message: 'An error occurred while fetching AI response',
+//         error: error.message || 'Unknown error occurred',
+//       });
+//       session.endSession();
+//     }
+//   });
+
+//   socket.on('disconnect', () => {
+//     console.log('Client disconnected:', socket.id);
+//   });
+// });
 
 // server.listen(8080, () => {
 //   console.log('Socket.IO server running on port 8080');

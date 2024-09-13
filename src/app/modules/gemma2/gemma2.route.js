@@ -20,6 +20,6 @@ router
   .delete(gemma2Controller.deleteAllAiResponses);
 
 
-router.route('/get-response').post(gemma2Controller.gemma2GetResponse);
+router.route('/get-response').post(gemma2Controller.Gemma2AiGetResponse);
 
 module.exports = router;
