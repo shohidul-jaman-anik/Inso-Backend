@@ -8,109 +8,6 @@ const cron = require('node-cron');
 const socketIo = require('socket.io');
 const Gemma2AiSession = require('./gemma2.model');
 
-// const server = http.createServer();
-
-// const io = socketIo(server, {
-//   cors: {
-//     origin: 'http://localhost:8080',
-//     methods: ['GET', 'POST'],
-//   },
-// });
-
-// io.on('connection', (socket) => {
-//   console.log('A client connected:', socket.id);
-
-//   socket.on('ask_question', async (data) => {
-//     const { prompt, userId, sessionId } = data;
-//     const currentSessionId = sessionId || generateSessionId(24);
-
-//     socket.emit('question_received', { prompt });
-
-//     const session = await mongoose.startSession();
-//     session.startTransaction();
-
-//     try {
-//       const response = await axios.post(
-//         'http://localhost:11434/api/generate',
-//         { model: 'gemma2:2b', prompt, stream: true },
-//         {
-//           headers: { 'Content-Type': 'application/json' },
-//           responseType: 'stream', // Changed to 'json' from 'stream'
-//         },
-//       );
-
-//       let aiSession = await Gemma2AiSession.findOne({
-//         sessionId: currentSessionId,
-//         user: userId,
-//       });
-
-//       if (!aiSession) {
-//         aiSession = new Gemma2AiSession({
-//           user: userId,
-//           sessionId: currentSessionId,
-//           responses: [],
-//         });
-//         await aiSession.save({ session });
-//         await UserModel.findByIdAndUpdate(
-//           userId,
-//           { $push: { Gemma2AiSession: aiSession._id } },
-//           { session },
-//         );
-//       }
-
-//       const responseData = {
-//         prompt: prompt,
-//         response: response.data.response,
-//         done: response.data.done,
-//         // done_reason: response.data.done_reason,
-//         // context: response.data.context,
-//         total_duration: response.data.total_duration,
-//         load_duration: response.data.load_duration,
-//         created_at: response.data.created_at || new Date(),
-//       };
-
-//       // Emitting chunks of the response to the client (if needed)
-//       socket.emit('response_chunk_received', { chunk: response.data.response, done: response.data.done });
-
-//       // On response completion
-//       try {
-//         aiSession.responses.push(responseData);
-//         await aiSession.save({ session });
-//         await session.commitTransaction();
-
-//         socket.emit('response_received', {
-//           statusCode: 200,
-//           success: true,
-//           done: true,
-//           message: 'AI response saved successfully',
-//           sessionId: currentSessionId,
-//           responseData,
-//         });
-//       } catch (commitError) {
-//         console.error('Error during transaction commit:', commitError);
-//         socket.emit('response_received', {
-//           statusCode: 500,
-//           success: false,
-//           message: 'Failed to save AI response',
-//         });
-//       } finally {
-//         session.endSession();
-//       }
-//     } catch (error) {
-//       console.error('Error occurred while fetching AI response:', error);
-//       socket.emit('response_received', {
-//         statusCode: error.response?.status || 500,
-//         success: false,
-//         message: 'An error occurred while fetching AI response',
-//       });
-//       session.endSession();
-//     }
-//   });
-
-//   socket.on('disconnect', () => {
-//     console.log('Client disconnected:', socket.id);
-//   });
-// });
 
 module.exports.GemmaAiGetResponseService = async data => {
   const url = 'http://localhost:11434/api/generate';
@@ -292,15 +189,20 @@ exports.deleteAllAiResponsesService = async userId => {
 
     // Fetch user data to get the Gemma2AiSessions array
     const user = await UserModel.findById(userId).session(session);
+
+    console.log('User found:', user);
+
     if (
       !user ||
-      !user.Gemma2AiSessions ||
-      !Array.isArray(user.Gemma2AiSessions)
+      !user.gemma2AiSessions ||
+      !Array.isArray(user.gemma2AiSessions)
     ) {
       throw new Error('User or Gemma2AiSession data not found');
     }
 
-    const aiSessionIds = user.Gemma2AiSessions.map(id => id.toString());
+    const aiSessionIds = user.gemma2AiSessions.map(id => id.toString());
+    console.log('AI Session IDs to delete:', aiSessionIds);
+
 
     // Delete the AI sessions
     const deleteResults = await Promise.all(
@@ -311,12 +213,14 @@ exports.deleteAllAiResponsesService = async userId => {
 
     // Check if all AI sessions were successfully deleted
     const allDeleted = deleteResults.every(result => result.deletedCount === 1);
+    console.log('All AI sessions deleted:', allDeleted);
+    
 
     if (allDeleted) {
       // Remove the AI session references from the user model
       const userUpdateResult = await UserModel.updateOne(
         { _id: userId },
-        { $pull: { Gemma2AiSessions: { $in: aiSessionIds } } },
+        { $pull: { gemma2AiSessions: { $in: aiSessionIds } } },
       ).session(session);
 
       if (userUpdateResult.acknowledged && userUpdateResult.modifiedCount > 0) {
