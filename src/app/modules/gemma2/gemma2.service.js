@@ -106,14 +106,16 @@ module.exports.GemmaAiGetResponseService = async data => {
     };
   }
 };
-
+ 
 module.exports.getGemma2AiResponsesBySession = async userId => {
+  console.log(userId,'userId')
   const sessionData = await UserModel.findOne({
     _id: userId,
   })
     .select('email profile')
     .populate({
       path: 'gemma2AiSessions',
+       model: 'Gemma2',
     });
   if (!sessionData) {
     return {
@@ -132,6 +134,7 @@ module.exports.getGemma2AiResponsesByUserId = async userId => {
     .select('email profile')
     .populate({
       path: 'gemma2AiSessions',
+      model: 'Gemma2',
     });
   if (!sessionData) {
     return {
