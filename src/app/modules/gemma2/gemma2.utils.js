@@ -4,7 +4,7 @@ const UserModel = require('../auth/auth.model');
 const mongoose = require('mongoose');
 const Gemma2AiSession = require('./gemma2.model');
 
-module.exports.generateSessionId = length => {
+module.exports.generateSessionIdForGemma2 = length => {
   return crypto.randomBytes(length).toString('hex');
 };
 

@@ -10,87 +10,87 @@ const {
   getGemma2AiResponsesBySession,
   getGemma2AiResponsesByUserId,
 } = require('./gemma2.service');
-// const io = require('socket.io-client');
-// let socket;
+const io = require('socket.io-client');
+let socket;
 
-// const SOCKET_SERVER_URL = 'http://localhost:8080';
+const SOCKET_SERVER_URL = 'http://localhost:8081';
 
-// const getSocketClient = () => {
-//   if (!socket) {
-//     socket = io(SOCKET_SERVER_URL, {
-//       transports: ['websocket'],
-//       reconnection: true,
-//     });
-//   }
-//   return socket;
-// };
+const getSocketClient = () => {
+  if (!socket) {
+    socket = io(SOCKET_SERVER_URL, {
+      transports: ['websocket'],
+      reconnection: true,
+    });
+  }
+  return socket;
+};
 
-// exports.Gemma2AiGetResponse = async (req, res) => {
-//   const { prompt, userId, sessionId } = req.body;
-
-//   if (!prompt) {
-//     return res.status(400).json({
-//       statusCode: 400,
-//       success: false,
-//       message: 'Prompt is required',
-//     });
-//   }
-
-//   const socket = getSocketClient();
-
-//   const responsePromise = new Promise((resolve, reject) => {
-//     socket.once('response_received', response => {
-//       console.log('Received response:', response); // Debugging
-//       if (response.success) {
-//         resolve(response);
-//       } else {
-//         reject(new Error(response.message || 'Unknown error'));
-//       }
-//     });
-
-//     // Emit the ask_question event to the server
-//     socket.emit('ask_question', { prompt, userId, sessionId });
-//   });
-
-//   try {
-//     const response = await responsePromise;
-
-//     return res.status(response.statusCode || 200).json({
-//       statusCode: response.statusCode || 200,
-//       success: response.success,
-//       message: response.message || 'Response received successfully',
-//       data: response.responseData || null,
-//     });
-//   } catch (error) {
-//     return res.status(500).json({
-//       statusCode: 500,
-//       success: false,
-//       message: 'An error occurred while processing the response',
-//       error: error.message || 'Unknown error occurred',
-//     });
-//   }
-// };
-
-exports.Gemma2AiGetResponse = catchAsync(async (req, res) => {
-  const { prompt} = req.body;
+exports.Gemma2AiGetResponse = async (req, res) => {
+  const { prompt, userId, sessionId } = req.body;
 
   if (!prompt) {
-    return sendResponse(res, {
-      statusCode: httpStatus.BAD_REQUEST,
+    return res.status(400).json({
+      statusCode: 400,
       success: false,
       message: 'Prompt is required',
     });
   }
 
-   const result = await GemmaAiGetResponseService(req.body)
+  const socket = getSocketClient();
 
-   sendResponse(res, {
-    statusCode: httpStatus.OK,
-    success: true,
-    message: 'Get Response successfully',
-    data: result,
+  const responsePromise = new Promise((resolve, reject) => {
+    socket.once('response_received', response => {
+      console.log('Received response:', response); // Debugging
+      if (response.success) {
+        resolve(response);
+      } else {
+        reject(new Error(response.message || 'Unknown error'));
+      }
+    });
+
+    // Emit the ask_question event to the server
+    socket.emit('ask_question', { prompt, userId, sessionId });
   });
-});
+
+  try {
+    const response = await responsePromise;
+
+    return res.status(response.statusCode || 200).json({
+      statusCode: response.statusCode || 200,
+      success: response.success,
+      message: response.message || 'Response received successfully',
+      data: response.responseData || null,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      statusCode: 500,
+      success: false,
+      message: 'An error occurred while processing the response',
+      error: error.message || 'Unknown error occurred',
+    });
+  }
+};
+
+// exports.Gemma2AiGetResponse = catchAsync(async (req, res) => {
+//   const { prompt} = req.body;
+
+//   if (!prompt) {
+//     return sendResponse(res, {
+//       statusCode: httpStatus.BAD_REQUEST,
+//       success: false,
+//       message: 'Prompt is required',
+//     });
+//   }
+
+//    const result = await GemmaAiGetResponseService(req.body)
+
+//    sendResponse(res, {
+//     statusCode: httpStatus.OK,
+//     success: true,
+//     message: 'Get Response successfully',
+//     data: result,
+//   });
+// });
 
 
 exports.Gemma2AiGetResponseFromDbBySessionId = catchAsync(async (req, res) => {
