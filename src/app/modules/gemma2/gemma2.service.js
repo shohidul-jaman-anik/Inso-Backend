@@ -27,12 +27,12 @@ const PORT = 8081; // Changed port number to avoid conflict
 io.on('connection', socket => {
   console.log('A client connected:', socket.id);
 
-  socket.on('ask_question', async data => {
+  socket.on('gemma_ask_question', async data => {
     const { prompt, userId, sessionId } = data;
     const currentSessionId = sessionId || generateSessionIdForGemma2(24);
 
     // Immediately send the user's question to the client
-    socket.emit('question_received', { prompt });
+    socket.emit('gemma_question_received', { prompt });
 
     const session = await mongoose.startSession();
     session.startTransaction();
@@ -40,7 +40,7 @@ io.on('connection', socket => {
     try {
       const response = await axios.post(
         'http://localhost:11434/api/generate',
-        { model: 'gemma2:2b', prompt, stream: true },
+        { model: 'gemma2:27b', prompt, stream: true },
         {
           headers: { 'Content-Type': 'application/json' },
           responseType: 'stream',
@@ -77,7 +77,7 @@ io.on('connection', socket => {
 
       response.data.on('data', chunk => {
         responseData.response += chunk.toString();
-        socket.emit('response_chunk_received', { chunk: chunk.toString(), done: false });
+        socket.emit('gemma_response_chunk_received', { chunk: chunk.toString(), done: false });
       });
 
       response.data.on('end', async () => {
@@ -86,7 +86,7 @@ io.on('connection', socket => {
           aiSession.responses.push(responseData);
           await aiSession.save({ session });
           await session.commitTransaction();
-          socket.emit('response_received', {
+          socket.emit('gemma_response_received', {
             statusCode: 200,
             success: true,
             done: true,
@@ -96,7 +96,7 @@ io.on('connection', socket => {
           });
         } catch (commitError) {
           console.error('Error during saving and committing transaction:', commitError);
-          socket.emit('response_received', {
+          socket.emit('gemma_response_received', {
             statusCode: 500,
             success: false,
             message: 'Failed to save AI response',
@@ -110,7 +110,7 @@ io.on('connection', socket => {
 
       response.data.on('error', async error => {
         console.error('Stream error:', error);
-        socket.emit('response_received', {
+        socket.emit('gemma_response_received', {
           statusCode: 500,
           success: false,
           message: 'An error occurred while processing the AI response',
@@ -121,7 +121,7 @@ io.on('connection', socket => {
       });
     } catch (error) {
       console.error('Error occurred while fetching AI response:', error);
-      socket.emit('response_received', {
+      socket.emit('gemma_response_received', {
         statusCode: error.response?.status || 500,
         success: false,
         message: 'An error occurred while fetching AI response',

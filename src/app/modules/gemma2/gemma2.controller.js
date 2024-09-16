@@ -39,7 +39,7 @@ exports.Gemma2AiGetResponse = async (req, res) => {
   const socket = getSocketClient();
 
   const responsePromise = new Promise((resolve, reject) => {
-    socket.once('response_received', response => {
+    socket.once('gemma_response_received', response => {
       console.log('Received response:', response); // Debugging
       if (response.success) {
         resolve(response);
@@ -49,7 +49,7 @@ exports.Gemma2AiGetResponse = async (req, res) => {
     });
 
     // Emit the ask_question event to the server
-    socket.emit('ask_question', { prompt, userId, sessionId });
+    socket.emit('gemma_ask_question', { prompt, userId, sessionId });
   });
 
   try {
