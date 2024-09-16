@@ -297,6 +297,9 @@ exports.deleteOneLlamaAiSession = async sessionId => {
   const userData = await LlamaAiSession.findOne({
     _id: sessionId,
   });
+  if (!userData) {
+    throw new Error('Gemma2AiSession not found');
+  }
   const deleteResult = await LlamaAiSession.deleteOne({
     _id: sessionId,
   });

@@ -8,7 +8,6 @@ const cron = require('node-cron');
 const socketIo = require('socket.io');
 const Gemma2AiSession = require('./gemma2.model');
 
-
 module.exports.GemmaAiGetResponseService = async data => {
   const url = 'http://localhost:11434/api/generate';
   const question = data.prompt;
@@ -150,9 +149,14 @@ cron.schedule('0 0 * * *', () => {
 });
 
 exports.deleteOneGemma2Session = async sessionId => {
+  console.log(sessionId, 'sessionId');
+
   const userData = await Gemma2AiSession.findOne({
     _id: sessionId,
   });
+  if (!userData) {
+    throw new Error('Gemma2AiSession not found');
+  }
   const deleteResult = await Gemma2AiSession.deleteOne({
     _id: sessionId,
   });
@@ -162,7 +166,7 @@ exports.deleteOneGemma2Session = async sessionId => {
     // Remove the Gemma2AiSessions reference from the user model
     const userUpdateResult = await UserModel.updateOne(
       { _id: userData.user },
-      { $pull: { Gemma2AiSessions: sessionId } },
+      { $pull: { gemma2AiSessions: sessionId } },
     );
 
     console.log(userUpdateResult, 'userUpdateResult userUpdateResult');
@@ -203,7 +207,6 @@ exports.deleteAllAiResponsesService = async userId => {
     const aiSessionIds = user.gemma2AiSessions.map(id => id.toString());
     console.log('AI Session IDs to delete:', aiSessionIds);
 
-
     // Delete the AI sessions
     const deleteResults = await Promise.all(
       aiSessionIds.map(id =>
@@ -214,7 +217,6 @@ exports.deleteAllAiResponsesService = async userId => {
     // Check if all AI sessions were successfully deleted
     const allDeleted = deleteResults.every(result => result.deletedCount === 1);
     console.log('All AI sessions deleted:', allDeleted);
-    
 
     if (allDeleted) {
       // Remove the AI session references from the user model

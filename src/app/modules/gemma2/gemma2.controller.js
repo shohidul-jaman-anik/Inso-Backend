@@ -124,10 +124,6 @@ exports.Gemma2AiGetResponseFromDbByUserId = catchAsync(async (req, res) => {
 
 
 
-
-
-
-
 exports.deleteOneAiResponse = catchAsync(async (req, res) => {
   const id = req.params?.sessionId;
   const result = await deleteOneGemma2Session(id);
