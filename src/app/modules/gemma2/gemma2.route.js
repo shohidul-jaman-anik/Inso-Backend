@@ -12,8 +12,12 @@ router
   .delete(gemma2Controller.deleteOneAiResponse);
 
 router
-  .route('/get-response-from-db/:userId')
-  .get(gemma2Controller.gemma2GetResponseFromDb);
+  .route('/get-all-response-by-userid/:userId')
+  .get(gemma2Controller.Gemma2AiGetResponseFromDbByUserId);
+
+router
+  .route('/get-response-by-sessionid/:sessionId')
+  .get(gemma2Controller.Gemma2AiGetResponseFromDbBySessionId);
 
 router
   .route('/delete-all-response-from-db/:userId')

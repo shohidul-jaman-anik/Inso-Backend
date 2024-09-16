@@ -5,54 +5,26 @@ const http = require('http');
 const mongoose = require('mongoose');
 const { generateSessionId } = require('./gemma2.utils');
 const cron = require('node-cron');
-// const { OpenAI } = require('openai');
-// const config = require('../../../../config');
 const socketIo = require('socket.io');
 const Gemma2AiSession = require('./gemma2.model');
-const server = http.createServer(); // No need to create an Express app here
 
-const io = socketIo(server, {
-  cors: {
-    origin: 'http://localhost:8080', // Restrict to your domain
-    methods: ['GET', 'POST'],
-  },
-});
+// const server = http.createServer();
 
-module.exports.GemmaAiGetResponseService = async prompt => {
-  const url = 'http://localhost:11434/api/generate';
+// const io = socketIo(server, {
+//   cors: {
+//     origin: 'http://localhost:8080',
+//     methods: ['GET', 'POST'],
+//   },
+// });
 
-  const resData = {
-    model: 'gemma2:2b',
-    prompt, // prompt passed directly
-    stream: false,
-  };
-
-  try {
-    const response = await axios.post(url, resData, {
-      headers: { 'Content-Type': 'application/json' },
-    });
-
-    // Return only the relevant data, not the entire response object
-    return response.data;
-  } catch (error) {
-    console.error('Error fetching response:', error);
-    throw new Error('Error communicating with the AI service');
-  }
-};
-
-// io.on('connection', socket => {
+// io.on('connection', (socket) => {
 //   console.log('A client connected:', socket.id);
 
-//   socket.on('ask_question', async data => {
+//   socket.on('ask_question', async (data) => {
 //     const { prompt, userId, sessionId } = data;
 //     const currentSessionId = sessionId || generateSessionId(24);
 
-//     // Immediately send the user's question to the client
-//     socket.emit('question_received', {
-//       prompt,
-//       // userId,
-//       // sessionId: currentSessionId,
-//     });
+//     socket.emit('question_received', { prompt });
 
 //     const session = await mongoose.startSession();
 //     session.startTransaction();
@@ -63,7 +35,7 @@ module.exports.GemmaAiGetResponseService = async prompt => {
 //         { model: 'gemma2:2b', prompt, stream: true },
 //         {
 //           headers: { 'Content-Type': 'application/json' },
-//           responseType: 'stream',
+//           responseType: 'stream', // Changed to 'json' from 'stream'
 //         },
 //       );
 
@@ -81,79 +53,55 @@ module.exports.GemmaAiGetResponseService = async prompt => {
 //         await aiSession.save({ session });
 //         await UserModel.findByIdAndUpdate(
 //           userId,
-//           { $push: { Gemma2AiSessions: aiSession._id } },
+//           { $push: { Gemma2AiSession: aiSession._id } },
 //           { session },
 //         );
 //       }
 
-//       let responseData = {
-//         response: '',
-//         prompt,
-//         done: false,
-//         total_duration: 0,
-//         load_duration: 0,
-//         created_at: new Date(),
+//       const responseData = {
+//         prompt: prompt,
+//         response: response.data.response,
+//         done: response.data.done,
+//         // done_reason: response.data.done_reason,
+//         // context: response.data.context,
+//         total_duration: response.data.total_duration,
+//         load_duration: response.data.load_duration,
+//         created_at: response.data.created_at || new Date(),
 //       };
 
-//       response.data.on('data', chunk => {
-//         responseData.response += chunk.toString();
-//         socket.emit('response_chunk_received', {
-//           chunk: chunk.toString(),
-//           done: false,
+//       // Emitting chunks of the response to the client (if needed)
+//       socket.emit('response_chunk_received', { chunk: response.data.response, done: response.data.done });
+
+//       // On response completion
+//       try {
+//         aiSession.responses.push(responseData);
+//         await aiSession.save({ session });
+//         await session.commitTransaction();
+
+//         socket.emit('response_received', {
+//           statusCode: 200,
+//           success: true,
+//           done: true,
+//           message: 'AI response saved successfully',
+//           sessionId: currentSessionId,
+//           responseData,
 //         });
-//       });
-
-//       response.data.on('end', async () => {
-//         try {
-//           responseData.done = true;
-//           aiSession.responses.push(responseData);
-//           await aiSession.save({ session });
-//           // Commit transaction here
-//           await session.commitTransaction();
-//           socket.emit('response_received', {
-//             statusCode: 200,
-//             success: true,
-//             done: true,
-//             message: 'AI response saved successfully',
-//             sessionId: currentSessionId,
-//             responseData,
-//           });
-//         } catch (commitError) {
-//           console.error(
-//             'Error during saving and committing transaction:',
-//             commitError,
-//           );
-//           // No rollback here; handle manually if needed
-//           socket.emit('response_received', {
-//             statusCode: 500,
-//             success: false,
-//             message: 'Failed to save AI response',
-//             error: commitError.message || 'Unknown error occurred',
-//           });
-//         } finally {
-//           session.endSession();
-//         }
-//       });
-
-//       response.data.on('error', async error => {
-//         console.error('Stream error:', error);
-//         // No rollback here; handle manually if needed
+//       } catch (commitError) {
+//         console.error('Error during transaction commit:', commitError);
 //         socket.emit('response_received', {
 //           statusCode: 500,
 //           success: false,
-//           message: 'An error occurred while processing the AI response',
-//           error: error.message || 'Unknown error occurred',
+//           message: 'Failed to save AI response',
 //         });
+//       } finally {
 //         session.endSession();
-//       });
+//       }
 //     } catch (error) {
 //       console.error('Error occurred while fetching AI response:', error);
-//       // No rollback here; handle manually if needed
 //       socket.emit('response_received', {
 //         statusCode: error.response?.status || 500,
 //         success: false,
 //         message: 'An error occurred while fetching AI response',
-//         error: error.message || 'Unknown error occurred',
 //       });
 //       session.endSession();
 //     }
@@ -164,17 +112,130 @@ module.exports.GemmaAiGetResponseService = async prompt => {
 //   });
 // });
 
-// server.listen(8080, () => {
-//   console.log('Socket.IO server running on port 8080');
-// });
+module.exports.GemmaAiGetResponseService = async data => {
+  const url = 'http://localhost:11434/api/generate';
+  const question = data.prompt;
+  const userId = data.userId;
+  let sessionId = data.sessionId;
 
-module.exports.getAiResponsesBySession = async userId => {
+  console.log(question, 'question question');
+
+  if (!sessionId) {
+    sessionId = generateSessionId(24); // Generate a session ID if not provided
+  }
+
+  const resData = {
+    model: 'gemma2:2b',
+    prompt: question,
+    stream: false,
+  };
+
+  const session = await mongoose.startSession();
+  session.startTransaction();
+
+  try {
+    const response = await axios.post(url, resData, {
+      headers: { 'Content-Type': 'application/json' },
+    });
+    if (response.status === 200) {
+      const responseData = {
+        response: response?.data.response,
+        prompt: question,
+        done: response.data.done,
+        total_duration: response.data?.total_duration,
+        load_duration: response.data?.load_duration,
+        created_at: new Date(),
+      };
+
+      let aiSession = await Gemma2AiSession.findOne({
+        sessionId,
+        user: userId,
+      }).session(session);
+
+      if (!aiSession) {
+        aiSession = new Gemma2AiSession({
+          user: userId,
+          sessionId,
+          responses: [responseData],
+        });
+        await aiSession.save({ session });
+        console.log('Gemma2AiSession created and saved:', aiSession);
+
+        // Try to add the session to the user
+        const userUpdateResult = await UserModel.findByIdAndUpdate(
+          userId,
+          { $push: { gemma2AiSessions: aiSession._id } },
+          { session, new: true },
+        );
+        console.log('User update result:', userUpdateResult);
+
+        if (!userUpdateResult) {
+          console.error('User not found or update failed.');
+        }
+      } else {
+        aiSession.responses.push(responseData);
+        await aiSession.save({ session });
+        const userUpdateResult = await UserModel.findByIdAndUpdate(
+          userId,
+          { $push: { gemma2AiSessions: aiSession._id } },
+          { session, new: true },
+        );
+        console.log('User update result:', userUpdateResult);
+      }
+
+      await session.commitTransaction();
+      session.endSession();
+
+      return {
+        statusCode: httpStatus.OK,
+        success: true,
+        message: 'AI response saved successfully',
+        sessionId,
+        responseData,
+      };
+    } else {
+      throw new Error('Failed to get AI response');
+    }
+  } catch (error) {
+    await session.abortTransaction();
+    session.endSession();
+
+    console.error('Error occurred while fetching AI response:', error);
+
+    return {
+      statusCode: error.response?.status || httpStatus.INTERNAL_SERVER_ERROR,
+      success: false,
+      message: 'An error occurred while fetching AI response',
+      error: error.message || 'Unknown error occurred',
+    };
+  }
+};
+
+module.exports.getGemma2AiResponsesBySession = async userId => {
   const sessionData = await UserModel.findOne({
     _id: userId,
   })
     .select('email profile')
     .populate({
-      path: 'Gemma2AiSessions',
+      path: 'gemma2AiSessions',
+    });
+  if (!sessionData) {
+    return {
+      statusCode: httpStatus.NOT_FOUND,
+      success: false,
+      message: 'Session not found',
+    };
+  }
+  return sessionData;
+};
+
+module.exports.getGemma2AiResponsesByUserId = async userId => {
+  const sessionData = await UserModel.findOne({
+    _id: userId,
+  })
+    .select('email profile')
+    .populate({
+      path: 'gemma2AiSessions',
     });
   if (!sessionData) {
     return {
