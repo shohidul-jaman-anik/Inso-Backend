@@ -9,6 +9,9 @@ const {
   GemmaAiGetResponseService,
   getGemma2AiResponsesBySession,
   getGemma2AiResponsesByUserId,
+  GetGemma2AiSessionBySessionId,
+  getSessionByObjectIdService,
+  getAllResponseByUseridService,
 } = require('./gemma2.service');
 const {
   io,
@@ -131,32 +134,12 @@ exports.Gemma2AiGetResponse = async (req, res) => {
   }
 };
 
-// exports.Gemma2AiGetResponse = catchAsync(async (req, res) => {
-//   const { prompt} = req.body;
 
-//   if (!prompt) {
-//     return sendResponse(res, {
-//       statusCode: httpStatus.BAD_REQUEST,
-//       success: false,
-//       message: 'Prompt is required',
-//     });
-//   }
-
-//    const result = await GemmaAiGetResponseService(req.body)
-
-//    sendResponse(res, {
-//     statusCode: httpStatus.OK,
-//     success: true,
-//     message: 'Get Response successfully',
-//     data: result,
-//   });
-// });
-
-exports.Gemma2AiGetResponseFromDbBySessionId = catchAsync(async (req, res) => {
-  const id = req.params?.sessionId;
+exports.getAllResponseByUserid = catchAsync(async (req, res) => {
+  const id = req.params?.userId;
   console.log(id, 'session');
 
-  const responseData = await getGemma2AiResponsesBySession(id);
+  const responseData = await getAllResponseByUseridService(id);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -166,16 +149,30 @@ exports.Gemma2AiGetResponseFromDbBySessionId = catchAsync(async (req, res) => {
   });
 });
 
-exports.Gemma2AiGetResponseFromDbByUserId = catchAsync(async (req, res) => {
-  const id = req.params?.userId;
+exports.GetGemma2AiSessionBySessionId = catchAsync(async (req, res) => {
+  const id = req.params?.sessionId;
   console.log(id, 'session');
 
-  const responseData = await getGemma2AiResponsesByUserId(id);
+  const responseData = await GetGemma2AiSessionBySessionId(id);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
     message: 'Get Response successfully',
+    data: responseData,
+  });
+});
+
+exports.getSessionByObjectId = catchAsync(async (req, res) => {
+  const id = req.params?.objectId;
+  console.log(id, 'session');
+
+  const responseData = await getSessionByObjectIdService(id);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Get Session successfully',
     data: responseData,
   });
 });
@@ -216,19 +213,5 @@ exports.deleteAllAiResponses = catchAsync(async (req, res) => {
     success: true,
     message: 'Delete All Successfully',
     data: result,
-  });
-});
-
-exports.getSingleAiResponse = catchAsync(async (req, res) => {
-  const id = req.params?.sessionId;
-  console.log(id, 'session');
-
-  const responseData = await getSingleAiResService(id);
-
-  sendResponse(res, {
-    statusCode: httpStatus.OK,
-    success: true,
-    message: 'Get Single Response successfully',
-    data: responseData,
   });
 });

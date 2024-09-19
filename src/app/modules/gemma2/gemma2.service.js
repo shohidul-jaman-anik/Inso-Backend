@@ -3,15 +3,12 @@ const axios = require('axios');
 const UserModel = require('../auth/auth.model');
 const http = require('http');
 const mongoose = require('mongoose');
-const {  generateSessionIdForGemma2 } = require('./gemma2.utils');
+const { generateSessionIdForGemma2 } = require('./gemma2.utils');
 const cron = require('node-cron');
 // const socketIo = require('socket.io');
 const Gemma2AiSession = require('./gemma2.model');
 // const { generateSessionId } = require('../dataCenterAi/dataCenterAi.utils');
 // const LlamaAiSession = require('../dataCenterAi/dataCenterAiSession.model');
-
-
-
 
 // module.exports.GemmaAiGetResponseService = async data => {
 //   const url = 'http://localhost:11434/api/generate';
@@ -111,16 +108,15 @@ const Gemma2AiSession = require('./gemma2.model');
 //     };
 //   }
 // };
- 
-module.exports.getGemma2AiResponsesBySession = async userId => {
-  console.log(userId,'userId')
+
+module.exports.getAllResponseByUseridService = async userId => {
   const sessionData = await UserModel.findOne({
     _id: userId,
   })
     .select('email profile')
     .populate({
       path: 'gemma2AiSessions',
-       model: 'Gemma2',
+      model: 'Gemma2',
     });
   if (!sessionData) {
     return {
@@ -132,15 +128,11 @@ module.exports.getGemma2AiResponsesBySession = async userId => {
   return sessionData;
 };
 
-module.exports.getGemma2AiResponsesByUserId = async userId => {
-  const sessionData = await UserModel.findOne({
-    _id: userId,
-  })
-    .select('email profile')
-    .populate({
-      path: 'gemma2AiSessions',
-      model: 'Gemma2',
-    });
+module.exports.GetGemma2AiSessionBySessionId = async id => {
+  console.log(id, 'Session Id');
+  const sessionData = await Gemma2AiSession.findOne({
+    sessionId: id,
+  });
   if (!sessionData) {
     return {
       statusCode: httpStatus.NOT_FOUND,
@@ -259,7 +251,7 @@ exports.deleteAllAiResponsesService = async userId => {
   }
 };
 
-module.exports.getSingleAiResService = async sessionId => {
+module.exports.getSessionByObjectIdService = async sessionId => {
   const result = await Gemma2AiSession.findOne({
     _id: sessionId,
   });
