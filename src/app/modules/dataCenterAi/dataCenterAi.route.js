@@ -24,6 +24,6 @@ router
   .delete(ollamaController.deleteAllAiResponses);
 
 
-// router.route('/get-response').post(ollamaController.OllamaAiGetResponse);
+router.route('/get-response').post(ollamaController.OllamaAiGetResponse);
 
 module.exports = router;

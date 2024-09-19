@@ -10,20 +10,74 @@ const {
   getGemma2AiResponsesBySession,
   getGemma2AiResponsesByUserId,
 } = require('./gemma2.service');
-const io = require('socket.io-client');
-let socket;
+const {
+  io,
+  gemmaNamespace,
+} = require('../aiModelServices/aiModelServices.service');
+const { getGemmaSocket } = require('../../../../server');
+// const io = require('socket.io-client');
+// let socket;
 
-const SOCKET_SERVER_URL = 'http://localhost:8081';
+// const SOCKET_SERVER_URL = 'http://localhost:8080';
 
-const getSocketClient = () => {
-  if (!socket) {
-    socket = io(SOCKET_SERVER_URL, {
-      transports: ['websocket'],
-      reconnection: true,
-    });
-  }
-  return socket;
-};
+// const getSocketClient = () => {
+//   if (!socket) {
+//     socket = io(SOCKET_SERVER_URL, {
+//       transports: ['websocket'],
+//       reconnection: true,
+//     });
+//   }
+//   return socket;
+// };
+
+// exports.Gemma2AiGetResponse = async (req, res) => {
+//   const { prompt, userId, sessionId } = req.body;
+
+//   if (!prompt) {
+//     return res.status(400).json({
+//       statusCode: 400,
+//       success: false,
+//       message: 'Prompt is required',
+//     });
+//   }
+
+//   const socket = getSocketClient();
+
+//   const responsePromise = new Promise((resolve, reject) => {
+//     socket.once('gemma_response_received', response => {
+//       console.log('Received response:', response); // Debugging
+//       if (response.success) {
+//         resolve(response);
+//       } else {
+//         reject(new Error(response.message || 'Unknown error'));
+//       }
+//     });
+
+//     // Emit the ask_question event to the server
+//     socket.emit('gemma_ask_question', { prompt, userId, sessionId });
+//   });
+
+//   try {
+//     const response = await responsePromise;
+
+//     return res.status(response.statusCode || 200).json({
+//       statusCode: response.statusCode || 200,
+//       success: response.success,
+//       message: response.message || 'Response received successfully',
+//       data: response.responseData || null,
+//     });
+//   } catch (error) {
+//     return res.status(500).json({
+//       statusCode: 500,
+//       success: false,
+//       message: 'An error occurred while processing the response',
+//       error: error.message || 'Unknown error occurred',
+//     });
+//   }
+// };
+
+// gemma2.controller.js
+// const { io } = require('../aiModelServices/aiModelServices.service'); // Adjust the path
 
 exports.Gemma2AiGetResponse = async (req, res) => {
   const { prompt, userId, sessionId } = req.body;
@@ -36,11 +90,18 @@ exports.Gemma2AiGetResponse = async (req, res) => {
     });
   }
 
-  const socket = getSocketClient();
+  const socket = getGemmaSocket(); // Get the socket instance
+
+  if (!socket) {
+    return res.status(500).json({
+      statusCode: 500,
+      success: false,
+      message: 'No active socket connection',
+    });
+  }
 
   const responsePromise = new Promise((resolve, reject) => {
     socket.once('gemma_response_received', response => {
-      console.log('Received response:', response); // Debugging
       if (response.success) {
         resolve(response);
       } else {
@@ -48,7 +109,6 @@ exports.Gemma2AiGetResponse = async (req, res) => {
       }
     });
 
-    // Emit the ask_question event to the server
     socket.emit('gemma_ask_question', { prompt, userId, sessionId });
   });
 
@@ -92,7 +152,6 @@ exports.Gemma2AiGetResponse = async (req, res) => {
 //   });
 // });
 
-
 exports.Gemma2AiGetResponseFromDbBySessionId = catchAsync(async (req, res) => {
   const id = req.params?.sessionId;
   console.log(id, 'session');
@@ -107,7 +166,6 @@ exports.Gemma2AiGetResponseFromDbBySessionId = catchAsync(async (req, res) => {
   });
 });
 
-
 exports.Gemma2AiGetResponseFromDbByUserId = catchAsync(async (req, res) => {
   const id = req.params?.userId;
   console.log(id, 'session');
@@ -121,8 +179,6 @@ exports.Gemma2AiGetResponseFromDbByUserId = catchAsync(async (req, res) => {
     data: responseData,
   });
 });
-
-
 
 exports.deleteOneAiResponse = catchAsync(async (req, res) => {
   const id = req.params?.sessionId;

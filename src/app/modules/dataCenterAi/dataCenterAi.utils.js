@@ -4,7 +4,7 @@ const UserModel = require('../auth/auth.model');
 const LlamaAiSession = require('./dataCenterAiSession.model');
 const mongoose = require('mongoose');
 
-module.exports.generateSessionId = length => {
+module.exports.generateSessionIdForLlama = length => {
   return crypto.randomBytes(length).toString('hex');
 };
 
