@@ -170,7 +170,7 @@ gemmaNamespace.on('connection', socket => {
     try {
       const response = await axios.post(
         'http://localhost:11434/api/generate',
-        { model: 'gemma2:2b', prompt, stream: true },
+        { model: 'gemma2:27b', prompt, stream: true },
         {
           headers: { 'Content-Type': 'application/json' },
           responseType: 'stream',
