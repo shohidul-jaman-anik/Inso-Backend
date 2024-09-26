@@ -7,6 +7,9 @@ const { generateSessionIdForGemma2 } = require('./gemma2.utils');
 const cron = require('node-cron');
 // const socketIo = require('socket.io');
 const Gemma2AiSession = require('./gemma2.model');
+
+
+
 // const { generateSessionId } = require('../dataCenterAi/dataCenterAi.utils');
 // const LlamaAiSession = require('../dataCenterAi/dataCenterAiSession.model');
 
@@ -108,6 +111,7 @@ const Gemma2AiSession = require('./gemma2.model');
 //     };
 //   }
 // };
+
 
 module.exports.getAllResponseByUseridService = async userId => {
   const sessionData = await UserModel.findOne({
