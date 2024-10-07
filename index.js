@@ -23,6 +23,7 @@ const os = require('os');
 const corsConfig = {
   origin: [
     'https://www.insoai.com',
+    'https://inso-ai.vercel.app/',
     'https://insoai.netlify.app',
     'http://localhost:3000',
     'http://174.136.129.139',
