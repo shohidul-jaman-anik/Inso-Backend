@@ -118,7 +118,7 @@ app.use('/api/v1', router);
 app.use(globalErrorHandler);
 
 // server
-const port = config.port || 8080;
+const port = config.port || 5100;
 
 
 app.get('/', (req, res) => {
