@@ -16,7 +16,7 @@ const server = http.createServer();
 // Initialize Socket.IO on the same server
 const io = socketIo(server, {
   cors: {
-    origin: 'http://localhost:8010', // Adjust as needed
+    origin: 'http://localhost:8080', // Adjust as needed
     methods: ['GET', 'POST'],
   },
 });
@@ -273,9 +273,9 @@ gemmaNamespace.on('connection', socket => {
   });
 });
 
-// Start server on port 8010
-server.listen(8010, () => {
-  console.log('Socket.IO server running on port 8010');
+// Start server on port 8080
+server.listen(8080, () => {
+  console.log('Socket.IO server running on port 8080');
 });
 
 module.exports = { io, server, llamaNamespace, gemmaNamespace };
