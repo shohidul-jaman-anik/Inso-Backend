@@ -87,7 +87,7 @@ const socketIoClient = require('socket.io-client');
 let llamaSocket; // Socket instance for /llama namespace
 let gemmaSocket; // Socket instance for /gemma namespace
 
-const SOCKET_SERVER_URL = 'http://localhost:8080';
+const SOCKET_SERVER_URL = 'http://localhost:8010';
 
 const connectToNamespaces = () => {
   if (!llamaSocket) {
