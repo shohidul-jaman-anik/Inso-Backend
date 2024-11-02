@@ -1,28 +1,28 @@
 const express = require('express');
 const router = express.Router();
-const gemma2Controller = require('./gemma2.controller');
+const mistralController = require('./mistral.controller');
 const { authController } = require('../auth/auth.controller');
 
 router
   .route('/get-all-response-by-userid/:userId')
-  .get(gemma2Controller.getAllResponseByUserid);
+  .get(mistralController.getAllResponseByUserid);
 
 router
   .route('/get-response-by-sessionid/:sessionId')
-  .get(gemma2Controller.GetMistralAiSessionBySession);
+  .get(mistralController.GetMistralAiSessionBySession);
 
 router
   .route('/get-session-by-objectid/:objectId')
-  .get(gemma2Controller.getSessionByObjectId);
+  .get(mistralController.getSessionByObjectId);
 
 router
   .route('/delete-single-response/:sessionId')
-  .delete(gemma2Controller.deleteOneAiResponse);
+  .delete(mistralController.deleteOneAiResponse);
 
 router
   .route('/delete-all-response-from-db/:userId')
-  .delete(gemma2Controller.deleteAllAiResponses);
+  .delete(mistralController.deleteAllAiResponses);
 
-router.route('/get-response').post(gemma2Controller.MistralAiGetResponse);
+router.route('/get-response').post(mistralController.MistralAiGetResponse);
 
 module.exports = router;

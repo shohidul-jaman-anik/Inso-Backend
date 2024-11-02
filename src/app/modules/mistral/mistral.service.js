@@ -3,7 +3,6 @@ const axios = require('axios');
 const UserModel = require('../auth/auth.model');
 const http = require('http');
 const mongoose = require('mongoose');
-const { generateSessionIdForGemma2 } = require('./mistral.utils');
 const cron = require('node-cron');
 // const socketIo = require('socket.io');
 const Gemma2AiSession = require('./mistral.model');
@@ -58,7 +57,7 @@ exports.deleteOneGemma2Session = async sessionId => {
     _id: sessionId,
   });
   if (!userData) {
-    throw new Error('Gemma2AiSession not found');
+    throw new Error('MistralAiSession not found');
   }
   const deleteResult = await Gemma2AiSession.deleteOne({
     _id: sessionId,
@@ -78,13 +77,13 @@ exports.deleteOneGemma2Session = async sessionId => {
     if (userUpdateResult.modifiedCount === 1) {
       return {
         success: true,
-        message: 'Gemma2AiSessions and user reference deleted successfully',
+        message: 'MistralAiSession and user reference deleted successfully',
       };
     } else {
       throw new Error('Failed to update the user model');
     }
   } else {
-    throw new Error('Failed to delete the Gemma2AiSessions');
+    throw new Error('Failed to delete the MistralAiSession');
   }
 };
 
@@ -104,7 +103,7 @@ exports.deleteAllAiResponsesService = async userId => {
       !user.gemma2AiSessions ||
       !Array.isArray(user.gemma2AiSessions)
     ) {
-      throw new Error('User or Gemma2AiSession data not found');
+      throw new Error('User or MistralAiSession data not found');
     }
 
     const aiSessionIds = user.gemma2AiSessions.map(id => id.toString());

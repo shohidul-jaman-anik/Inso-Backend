@@ -2,9 +2,9 @@ const crypto = require('crypto');
 const cron = require('node-cron');
 const UserModel = require('../auth/auth.model');
 const mongoose = require('mongoose');
-const Gemma2AiSession = require('./gemma2.model');
+const MistralAiSession = require('./mistral.model');
 
-module.exports.generateSessionIdForGemma2 = length => {
+module.exports.generateSessionIdForMistral = length => {
   return crypto.randomBytes(length).toString('hex');
 };
 
@@ -21,7 +21,7 @@ module.exports.AutoDeleteOldSessionData = async () => {
     // oneMonthAgo.setMinutes(oneMonthAgo.getMinutes() - 1); // For testing, set to 1 minute ago
 
     // Find old sessions
-    const oldSessions = await Gemma2AiSession.find({
+    const oldSessions = await MistralAiSession.find({
       createdAt: { $lt: oneMonthAgo },
     }).session(session);
     const oldSessionIds = oldSessions.map(session => session._id);
@@ -36,7 +36,7 @@ module.exports.AutoDeleteOldSessionData = async () => {
     console.log('User Update Result:', userUpdateResult); // Log user update result
 
     // Delete old sessions from LlamaAiSession collection
-    const deleteResult = await Gemma2AiSession.deleteMany({
+    const deleteResult = await MistralAiSession.deleteMany({
       _id: { $in: oldSessionIds },
     }).session(session);
 

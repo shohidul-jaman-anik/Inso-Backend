@@ -9,6 +9,7 @@ const mongoose = require('mongoose');
 const socketIo = require('socket.io');
 const axios = require('axios'); // Added axios import
 const UserModel = require('../auth/auth.model');
+const MistralAiSession = require('../mistral/mistral.model');
 
 // Create HTTP server
 const server = http.createServer();
@@ -273,24 +274,138 @@ gemmaNamespace.on('connection', socket => {
   });
 });
 
+// Mistral namespace
+const mistralNamespace = io.of('/mistral');
+mistralNamespace.on('connection', socket => {
+  console.log('A client connected to mistral:', socket.id);
+
+  if (!socket) {
+    console.error('Socket is undefined in /mistral namespace');
+    return;
+  }
+
+  socket.on('mistral_ask_question', async data => {
+    const { prompt, userId, sessionId } = data;
+    const currentSessionId = sessionId || generateSessionIdForGemma2(24);
+
+    // Immediately send the user's question to the client
+    socket.emit('mistral_question_received', { prompt });
+
+    const session = await mongoose.startSession();
+    session.startTransaction();
+
+    try {
+      const response = await axios.post(
+        'http://localhost:11434/api/generate',
+        { model: 'mistral', prompt, stream: true },
+        {
+          headers: { 'Content-Type': 'application/json' },
+          responseType: 'stream',
+        },
+      );
+
+      let aiSession = await MistralAiSession.findOne({
+        sessionId: currentSessionId,
+        user: userId,
+      }).session(session);
+
+      if (!aiSession) {
+        aiSession = new MistralAiSession({
+          user: userId,
+          sessionId: currentSessionId,
+          responses: [],
+        });
+        await aiSession.save({ session });
+        await UserModel.findByIdAndUpdate(
+          userId,
+          { $push: { gemma2AiSessions: aiSession._id } },
+          { session },
+        );
+      }
+
+      let responseData = {
+        response: '',
+        prompt,
+        done: false,
+        total_duration: 0,
+        load_duration: 0,
+        created_at: new Date(),
+      };
+
+      response.data.on('data', chunk => {
+        responseData.response += chunk.toString();
+        socket.emit('mistral_response_chunk_received', {
+          chunk: chunk.toString(),
+          done: false,
+        });
+      });
+
+      response.data.on('end', async () => {
+        try {
+          responseData.done = true;
+          aiSession.responses.push(responseData);
+          await aiSession.save({ session });
+          await session.commitTransaction();
+          socket.emit('mistral_response_received', {
+            statusCode: 200,
+            success: true,
+            done: true,
+            message: 'AI response saved successfully',
+            sessionId: currentSessionId,
+            responseData,
+          });
+        } catch (commitError) {
+          console.error(
+            'Error during saving and committing transaction:',
+            commitError,
+          );
+          socket.emit('mistral_response_received', {
+            statusCode: 500,
+            success: false,
+            message: 'Failed to save AI response',
+            error: commitError.message || 'Unknown error occurred',
+          });
+          await session.abortTransaction(); // Abort transaction on commit error
+        } finally {
+          session.endSession();
+        }
+      });
+
+      response.data.on('error', async error => {
+        console.error('Stream error:', error);
+        socket.emit('mistral_response_received', {
+          statusCode: 500,
+          success: false,
+          message: 'An error occurred while processing the AI response',
+          error: error.message || 'Unknown error occurred',
+        });
+        await session.abortTransaction(); // Abort transaction on stream error
+        session.endSession();
+      });
+    } catch (error) {
+      console.error('Error occurred while fetching AI response:', error);
+      socket.emit('mistral_response_received', {
+        statusCode: error.response?.status || 500,
+        success: false,
+        message: 'An error occurred while fetching AI response',
+        error: error.message || 'Unknown error occurred',
+      });
+      await session.abortTransaction(); // Abort transaction on general error
+      session.endSession();
+    }
+  });
+
+  socket.on('disconnect', () => {
+    console.log('Client disconnected from Mistral:', socket.id);
+  });
+});
+
 // Start server on port 8080
 server.listen(8080, () => {
   console.log('Socket.IO server running on port 8080');
 });
 
 module.exports = { io, server, llamaNamespace, gemmaNamespace };
-
-
-
-
-
-
-
-
-
-
-
-
 
 // const { OpenAI } = require('langchain/llms');
 // const { ConversationChain } = require('langchain/chains');
@@ -490,36 +605,3 @@ module.exports = { io, server, llamaNamespace, gemmaNamespace };
 // });
 
 // module.exports = { io, server, llamaNamespace, gemmaNamespace };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

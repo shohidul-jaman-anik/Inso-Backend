@@ -5,24 +5,44 @@ const { authController } = require('../auth/auth.controller');
 
 router
   .route('/get-all-response-by-userid/:userId')
-  .get(gemma2Controller.getAllResponseByUserid);
+  .get(
+    authController.ProtectCommonRoute,
+    gemma2Controller.getAllResponseByUserid,
+  );
 
 router
   .route('/get-response-by-sessionid/:sessionId')
-  .get(gemma2Controller.GetGemma2AiSessionBySessionId);
+  .get(
+    authController.ProtectCommonRoute,
+    gemma2Controller.GetGemma2AiSessionBySessionId,
+  );
 
 router
   .route('/get-session-by-objectid/:objectId')
-  .get(gemma2Controller.getSessionByObjectId);
+  .get(
+    authController.ProtectCommonRoute,
+    gemma2Controller.getSessionByObjectId,
+  );
 
 router
   .route('/delete-single-response/:sessionId')
-  .delete(gemma2Controller.deleteOneAiResponse);
+  .delete(
+    authController.ProtectCommonRoute,
+    gemma2Controller.deleteOneAiResponse,
+  );
 
 router
   .route('/delete-all-response-from-db/:userId')
-  .delete(gemma2Controller.deleteAllAiResponses);
+  .delete(
+    authController.ProtectCommonRoute,
+    gemma2Controller.deleteAllAiResponses,
+  );
 
-router.route('/get-response').post(gemma2Controller.Gemma2AiGetResponse);
+router
+  .route('/get-response')
+  .post(
+    authController.ProtectCommonRoute,
+    gemma2Controller.Gemma2AiGetResponse,
+  );
 
 module.exports = router;

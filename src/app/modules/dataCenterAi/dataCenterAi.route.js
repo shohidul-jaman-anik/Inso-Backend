@@ -5,25 +5,41 @@ const { authController } = require('../auth/auth.controller');
 
 router
   .route('/get-single-session/:sessionId')
-  .get(ollamaController.getSingleAiResponse);
+  .get(authController.ProtectCommonRoute, ollamaController.getSingleAiResponse);
 
 router
   .route('/delete-single-response/:sessionId')
-  .delete(ollamaController.deleteOneAiResponse);
+  .delete(
+    authController.ProtectCommonRoute,
+    ollamaController.deleteOneAiResponse,
+  );
 
 router
   .route('/get-response-from-db/:userId')
-  .get(ollamaController.OllamaAiGetResponseFromDbByUserId);
+  .get(
+    authController.ProtectCommonRoute,
+    ollamaController.OllamaAiGetResponseFromDbByUserId,
+  );
 
 router
   .route('/get-response-by-sessionid/:sessionId')
-  .get(ollamaController.OllamaAiGetResponseFromDbBySessionId);
+  .get(
+    authController.ProtectCommonRoute,
+    ollamaController.OllamaAiGetResponseFromDbBySessionId,
+  );
 
 router
   .route('/delete-all-response-from-db/:userId')
-  .delete(ollamaController.deleteAllAiResponses);
+  .delete(
+    authController.ProtectCommonRoute,
+    ollamaController.deleteAllAiResponses,
+  );
 
-
-router.route('/get-response').post(ollamaController.OllamaAiGetResponse);
+router
+  .route('/get-response')
+  .post(
+    authController.ProtectCommonRoute,
+    ollamaController.OllamaAiGetResponse,
+  );
 
 module.exports = router;

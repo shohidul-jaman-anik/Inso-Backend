@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const gemma2SessionSchema = new mongoose.Schema({
+const mistralSessionSchema = new mongoose.Schema({
   user: { type: mongoose.Schema.Types.ObjectId, ref: 'User',required: true },
   sessionId: String,
   responses: [
@@ -16,6 +16,6 @@ const gemma2SessionSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now },
 });
 
-const Gemma2AiSession = mongoose.model('Gemma2', gemma2SessionSchema);
+const MistralAiSession = mongoose.model('Mistral', mistralSessionSchema);
 
-module.exports = Gemma2AiSession;
+module.exports = MistralAiSession;
