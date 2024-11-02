@@ -5,24 +5,44 @@ const { authController } = require('../auth/auth.controller');
 
 router
   .route('/get-all-response-by-userid/:userId')
-  .get(mistralController.getAllResponseByUserid);
+  .get(
+    authController.ProtectCommonRoute,
+    mistralController.getAllResponseByUserid,
+  );
 
 router
   .route('/get-response-by-sessionid/:sessionId')
-  .get(mistralController.GetMistralAiSessionBySession);
+  .get(
+    authController.ProtectCommonRoute,
+    mistralController.GetMistralAiSessionBySession,
+  );
 
 router
   .route('/get-session-by-objectid/:objectId')
-  .get(mistralController.getSessionByObjectId);
+  .get(
+    authController.ProtectCommonRoute,
+    mistralController.getSessionByObjectId,
+  );
 
 router
   .route('/delete-single-response/:sessionId')
-  .delete(mistralController.deleteOneAiResponse);
+  .delete(
+    authController.ProtectCommonRoute,
+    mistralController.deleteOneAiResponse,
+  );
 
 router
   .route('/delete-all-response-from-db/:userId')
-  .delete(mistralController.deleteAllAiResponses);
+  .delete(
+    authController.ProtectCommonRoute,
+    mistralController.deleteAllAiResponses,
+  );
 
-router.route('/get-response').post(mistralController.MistralAiGetResponse);
+router
+  .route('/get-response')
+  .post(
+    authController.ProtectCommonRoute,
+    mistralController.MistralAiGetResponse,
+  );
 
 module.exports = router;
