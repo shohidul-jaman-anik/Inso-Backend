@@ -1,0 +1,34 @@
+const aiSocketEndpoint = [
+  {
+    title: 'Llama 3.1 8B',
+    socket: {
+      base: 'https://insocloud.com/llama',
+      emmit: 'ask_question',
+      chunk: 'response_chunk_received',
+      response: 'response_received',
+    },
+    history: '/ason-ai/get-response-from-db/',
+  },
+  {
+    title: 'Gemma 2 9B',
+    socket: {
+      base: 'https://insocloud.com/gemma',
+      emmit: 'gemma_ask_question',
+      chunk: 'gemma_response_chunk_received',
+      response: 'gemma_response_received',
+    },
+    history: '/gemma2-ai/get-all-response-by-userid/',
+  },
+  {
+    title: 'Mistral',
+    socket: {
+      base: 'https://insocloud.com/mistral',
+      emmit: 'mistral_ask_question',
+      chunk: 'mistral_response_chunk_received',
+      response: 'mistral_response_received',
+    },
+    history: '/mistral-ai/get-all-response-by-userid/',
+  },
+];
+
+module.exports = { aiSocketEndpoint };

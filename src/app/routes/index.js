@@ -20,6 +20,7 @@ const contactRoute = require('../modules/contact/contact.route');
 const marketingRoute = require('../modules/marketing/marketing.route');
 const friendConnectRoute = require('../modules/FriendConnect/friendConnect.route');
 const subscriptionRoute = require('../modules/subscription/subscription.route');
+const aiSocketEndpoint = require('../modules/aiModelServices/aiModel.route');
 
 
 const moduleRoutes = [
@@ -98,6 +99,10 @@ const moduleRoutes = [
   {
     path: '/stripe',
     route: subscriptionRoute,
+  },
+  {
+    path: '/socket-endpoint',
+    route: aiSocketEndpoint,
   },
 ];
 
