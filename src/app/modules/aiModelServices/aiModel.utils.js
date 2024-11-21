@@ -7,6 +7,7 @@ const aiSocketEndpoint = [
       chunk: 'response_chunk_received',
       response: 'response_received',
     },
+    enabled :true,
     history: '/ason-ai/get-response-from-db/',
   },
   {
@@ -17,6 +18,7 @@ const aiSocketEndpoint = [
       chunk: 'gemma_response_chunk_received',
       response: 'gemma_response_received',
     },
+    enabled :true,
     history: '/gemma2-ai/get-all-response-by-userid/',
   },
   {
@@ -27,6 +29,7 @@ const aiSocketEndpoint = [
       chunk: 'mistral_response_chunk_received',
       response: 'mistral_response_received',
     },
+    enabled :true,
     history: '/mistral-ai/get-all-response-by-userid/',
   },
 ];
