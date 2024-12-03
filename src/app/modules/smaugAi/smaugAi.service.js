@@ -1,106 +1,160 @@
-// module.exports.OllamaAiGetResponseService = async (data) => {
-//     const url = 'http://localhost:11434/api/generate';
-//     const question = data?.prompt
-//     const resData = {
-//         model: "gemma",
-//         prompt: question,
-//         stream: false
-//     };
+const httpStatus = require('http-status');
+const axios = require('axios');
+const UserModel = require('../auth/auth.model');
+const http = require('http');
+const mongoose = require('mongoose');
+const cron = require('node-cron');
+// const socketIo = require('socket.io');
+const Gemma2AiSession = require('./smaugAi.model');
 
-//     const userId = data?.userId
 
-//     const user = await UserModel.findOne({ _id: userId });
 
-//     if (user) {
-//         const response = await axios.post(url, resData, {
-//             headers: {
-//                 'Content-Type': 'application/json'
-//             }
-//         });
+module.exports.getAllResponseByUseridService = async userId => {
+  const sessionData = await UserModel.findOne({
+    _id: userId,
+  })
+    .select('email profile')
+    .populate({
+      path: 'gemma2AiSessions',
+      model: 'Gemma2',
+    });
+  if (!sessionData) {
+    return {
+      statusCode: httpStatus.NOT_FOUND,
+      success: false,
+      message: 'Session not found',
+    };
+  }
+  return sessionData;
+};
 
-//         console.log(response, 'responseeeeeeeeeeeeee')
+module.exports.GetMistralAiSessionBySessionId = async id => {
+  console.log(id, 'Session Id');
+  const sessionData = await Gemma2AiSession.findOne({
+    sessionId: id,
+  });
+  if (!sessionData) {
+    return {
+      statusCode: httpStatus.NOT_FOUND,
+      success: false,
+      message: 'Session not found',
+    };
+  }
+  return sessionData;
+};
 
-//         if (response.status === 200) {
+cron.schedule('0 0 * * *', () => {
+  console.log('Running scheduled job to delete old session data');
+  module.exports.AutoDeleteOldSessionData();
+});
 
-//             const responseData = {
-//                 user: userId,
-//                 response: response?.data?.response,
-//                 prompt: question,
-//                 done: response?.data?.done,
-//                 total_duration: response?.data?.total_duration,
-//                 load_duration: response?.data?.load_duration,
-//                 created_at: response?.data?.created_at,
-//             };
+exports.deleteOneSmaugSession = async sessionId => {
+  console.log(sessionId, 'sessionId');
 
-//             const dbInsert = await llamaAi.create(responseData)
-//             console.log(dbInsert, 'dbInsert')
+  const userData = await Gemma2AiSession.findOne({
+    _id: sessionId,
+  });
+  if (!userData) {
+    throw new Error('SmaugAiSession not found');
+  }
+  const deleteResult = await Gemma2AiSession.deleteOne({
+    _id: sessionId,
+  });
 
-//             await UserModel.findOneAndUpdate(
-//                 { _id: userId },
-//                 { $push: { llamaAi: dbInsert._id } },
-//                 { new: true },
-//             );
+  // Check if the Gemma2AiSessions was successfully deleted
+  if (deleteResult.deletedCount === 1) {
+    // Remove the Gemma2AiSessions reference from the user model
+    const userUpdateResult = await UserModel.updateOne(
+      { _id: userData.user },
+      { $pull: { gemma2AiSessions: sessionId } },
+    );
 
-//             return responseData;
-//         }
+    console.log(userUpdateResult, 'userUpdateResult userUpdateResult');
 
-//     } else {
-//         return ({
-//             statusCode: httpStatus.NOT_FOUND,
-//             success: false,
-//             message: 'User Not Found',
-//         });
-//     }
+    // Check if the user model was successfully updated
+    if (userUpdateResult.modifiedCount === 1) {
+      return {
+        success: true,
+        message: 'SmaugAiSession and user reference deleted successfully',
+      };
+    } else {
+      throw new Error('Failed to update the user model');
+    }
+  } else {
+    throw new Error('Failed to delete the SmaugAiSession');
+  }
+};
 
-// };
+exports.deleteAllAiResponsesService = async userId => {
+  const session = await mongoose.startSession();
 
-// const axios = require('axios');
+  try {
+    await session.startTransaction();
 
-// module.exports.OllamaAiGetResponseService = async data => {
-//   const url = 'http://localhost:11434/api/generate';
-//   const question = data?.prompt;
+    // Fetch user data to get the Gemma2AiSessions array
+    const user = await UserModel.findById(userId).session(session);
 
-//   const resData = {
-//     model: 'gemma:2b',
-//     prompt: question,
-//     stream: false,
-//   };
+    console.log('User found:', user);
 
-//   try {
-//     const response = await axios.post(url, resData, {
-//       headers: {
-//         'Content-Type': 'application/json',
-//       },
-//     });
+    if (
+      !user ||
+      !user.gemma2AiSessions ||
+      !Array.isArray(user.gemma2AiSessions)
+    ) {
+      throw new Error('User or SmaugAiSession data not found');
+    }
 
-//     if (response.status === 200) {
-//       return response.data;
-//     } else {
-//       throw new Error(`Unexpected response status: ${response.status}`);
-//     }
-//   } catch (error) {
-//     console.error(
-//       'Error while getting response from Ollama API:',
-//       error.message,
-//     );
-//     throw error; // You can handle this error in the calling function
-//   }
-// };
+    const aiSessionIds = user.gemma2AiSessions.map(id => id.toString());
+    console.log('AI Session IDs to delete:', aiSessionIds);
 
-const { GoogleGenerativeAI } = require('@google/generative-ai');
-const config = require('../../../../config');
+    // Delete the AI sessions
+    const deleteResults = await Promise.all(
+      aiSessionIds.map(id =>
+        Gemma2AiSession.deleteOne({ _id: id }).session(session),
+      ),
+    );
 
-// Access your API key as an environment variable (see "Set up your API key" above)
-const genAI = new GoogleGenerativeAI(config.gemini_api_key);
+    // Check if all AI sessions were successfully deleted
+    const allDeleted = deleteResults.every(result => result.deletedCount === 1);
+    console.log('All AI sessions deleted:', allDeleted);
 
-const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    if (allDeleted) {
+      // Remove the AI session references from the user model
+      const userUpdateResult = await UserModel.updateOne(
+        { _id: userId },
+        { $pull: { gemma2AiSessions: { $in: aiSessionIds } } },
+      ).session(session);
 
-module.exports.OllamaAiGetResponseService = async data => {
-  const question = data?.prompt;
+      if (userUpdateResult.acknowledged && userUpdateResult.modifiedCount > 0) {
+        await session.commitTransaction();
+        session.endSession();
+        return {
+          statusCode: 200,
+          success: true,
+          message: 'AI sessions and user references deleted successfully',
+        };
+      } else {
+        throw new Error('Failed to update the user model');
+      }
+    } else {
+      throw new Error('Failed to delete one or more AI sessions');
+    }
+  } catch (error) {
+    await session.abortTransaction();
+    session.endSession();
+    console.error('An error occurred:', error);
+    return {
+      success: false,
+      message: 'An internal server error occurred',
+      error: error.message,
+    };
+  }
+};
 
-  const result = await model.generateContent(question);
-  const response = await result.response;
-  const text = response.text();
-  console.log(text);
-  return text;
+module.exports.getSessionByObjectIdService = async sessionId => {
+  const result = await Gemma2AiSession.findOne({
+    _id: sessionId,
+  });
+
+  return result;
 };

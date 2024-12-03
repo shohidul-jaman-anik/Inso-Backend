@@ -7,8 +7,9 @@ const aiSocketEndpoint = [
       chunk: 'response_chunk_received',
       response: 'response_received',
     },
-    enabled :true,
+    enabled: true,
     history: '/ason-ai/get-response-from-db/',
+    delete: '/ason-ai/delete-single-response/',
   },
   {
     title: 'Gemma 2 9B',
@@ -18,8 +19,9 @@ const aiSocketEndpoint = [
       chunk: 'gemma_response_chunk_received',
       response: 'gemma_response_received',
     },
-    enabled :true,
+    enabled: true,
     history: '/gemma2-ai/get-all-response-by-userid/',
+    delete: '/ason-ai/delete-single-response/',
   },
   {
     title: 'Mistral',
@@ -29,8 +31,9 @@ const aiSocketEndpoint = [
       chunk: 'mistral_response_chunk_received',
       response: 'mistral_response_received',
     },
-    enabled :true,
+    enabled: true,
     history: '/mistral-ai/get-all-response-by-userid/',
+    delete: '/ason-ai/delete-single-response/',
   },
 ];
 

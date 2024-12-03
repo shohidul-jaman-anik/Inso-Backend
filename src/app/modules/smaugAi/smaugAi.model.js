@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
-const smaugAiSessionSchema = new mongoose.Schema({
-  user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+const smaugSessionSchema = new mongoose.Schema({
+  user: { type: mongoose.Schema.Types.ObjectId, ref: 'User',required: true },
   sessionId: String,
   responses: [
     {
@@ -16,6 +16,6 @@ const smaugAiSessionSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now },
 });
 
-const SmaugAiSession = mongoose.model('SmaugAiSession', smaugAiSessionSchema);
+const SmaugAiSession = mongoose.model('Smaug', smaugSessionSchema);
 
 module.exports = SmaugAiSession;
