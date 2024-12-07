@@ -21,7 +21,7 @@ const aiSocketEndpoint = [
     },
     enabled: true,
     history: '/gemma2-ai/get-all-response-by-userid/',
-    delete: '/ason-ai/delete-single-response/',
+    delete: '/gemma2-ai/delete-single-response/',
   },
   {
     title: 'Mistral',
@@ -33,7 +33,7 @@ const aiSocketEndpoint = [
     },
     enabled: true,
     history: '/mistral-ai/get-all-response-by-userid/',
-    delete: '/ason-ai/delete-single-response/',
+    delete: '/mistral-ai/delete-single-response/',
   },
 ];
 
