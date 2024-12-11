@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const smaugController = require('./mistral.controller');
+const smaugController = require('./smaugAi.controller');
 const { authController } = require('../auth/auth.controller');
 
 router
@@ -42,7 +42,7 @@ router
   .route('/get-response')
   .post(
     authController.ProtectCommonRoute,
-    smaugController.MistralAiGetResponse,
+    smaugController.smaugAiGetResponse,
   );
 
 module.exports = router;
