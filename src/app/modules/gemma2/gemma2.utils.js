@@ -30,7 +30,7 @@ module.exports.AutoDeleteOldSessionData = async () => {
     // Remove the AI session references from the user model
     const userUpdateResult = await UserModel.updateMany(
       { _id: { $in: userIdsWithOldSessions } },
-      { $pull: { llamaAiSessions: { $in: oldSessionIds } } },
+      { $pull: { gemma2AiSessions: { $in: oldSessionIds } } },
     ).session(session);
 
     console.log('User Update Result:', userUpdateResult); // Log user update result

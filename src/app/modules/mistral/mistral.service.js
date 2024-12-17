@@ -4,8 +4,7 @@ const UserModel = require('../auth/auth.model');
 const http = require('http');
 const mongoose = require('mongoose');
 const cron = require('node-cron');
-// const socketIo = require('socket.io');
-const Gemma2AiSession = require('./mistral.model');
+const MistralAiSession = require('./mistral.model');
 
 
 
@@ -17,8 +16,8 @@ module.exports.getAllResponseByUseridService = async userId => {
   })
     .select('email profile')
     .populate({
-      path: 'gemma2AiSessions',
-      model: 'Gemma2',
+      path: 'mistralAiSessions',
+      model: 'mistral',
     });
   if (!sessionData) {
     return {
@@ -32,7 +31,7 @@ module.exports.getAllResponseByUseridService = async userId => {
 
 module.exports.GetMistralAiSessionBySessionId = async id => {
   console.log(id, 'Session Id');
-  const sessionData = await Gemma2AiSession.findOne({
+  const sessionData = await MistralAiSession.findOne({
     sessionId: id,
   });
   if (!sessionData) {
@@ -50,25 +49,25 @@ cron.schedule('0 0 * * *', () => {
   module.exports.AutoDeleteOldSessionData();
 });
 
-exports.deleteOneGemma2Session = async sessionId => {
+exports.deleteOneMistralSession = async sessionId => {
   console.log(sessionId, 'sessionId');
 
-  const userData = await Gemma2AiSession.findOne({
+  const userData = await MistralAiSession.findOne({
     _id: sessionId,
   });
   if (!userData) {
     throw new Error('MistralAiSession not found');
   }
-  const deleteResult = await Gemma2AiSession.deleteOne({
+  const deleteResult = await MistralAiSession.deleteOne({
     _id: sessionId,
   });
 
-  // Check if the Gemma2AiSessions was successfully deleted
+  // Check if the MistralAiSessions was successfully deleted
   if (deleteResult.deletedCount === 1) {
-    // Remove the Gemma2AiSessions reference from the user model
+    // Remove the MistralAiSessions reference from the user model
     const userUpdateResult = await UserModel.updateOne(
       { _id: userData.user },
-      { $pull: { gemma2AiSessions: sessionId } },
+      { $pull: { mistralAiSessions: sessionId } },
     );
 
     console.log(userUpdateResult, 'userUpdateResult userUpdateResult');
@@ -93,26 +92,26 @@ exports.deleteAllAiResponsesService = async userId => {
   try {
     await session.startTransaction();
 
-    // Fetch user data to get the Gemma2AiSessions array
+    // Fetch user data to get the MistralAiSessions array
     const user = await UserModel.findById(userId).session(session);
 
     console.log('User found:', user);
 
     if (
       !user ||
-      !user.gemma2AiSessions ||
-      !Array.isArray(user.gemma2AiSessions)
+      !user.mistralAiSessions ||
+      !Array.isArray(user.mistralAiSessions)
     ) {
       throw new Error('User or MistralAiSession data not found');
     }
 
-    const aiSessionIds = user.gemma2AiSessions.map(id => id.toString());
+    const aiSessionIds = user.mistralAiSessions.map(id => id.toString());
     console.log('AI Session IDs to delete:', aiSessionIds);
 
     // Delete the AI sessions
     const deleteResults = await Promise.all(
       aiSessionIds.map(id =>
-        Gemma2AiSession.deleteOne({ _id: id }).session(session),
+        MistralAiSession.deleteOne({ _id: id }).session(session),
       ),
     );
 
@@ -124,7 +123,7 @@ exports.deleteAllAiResponsesService = async userId => {
       // Remove the AI session references from the user model
       const userUpdateResult = await UserModel.updateOne(
         { _id: userId },
-        { $pull: { gemma2AiSessions: { $in: aiSessionIds } } },
+        { $pull: { mistralAiSessions: { $in: aiSessionIds } } },
       ).session(session);
 
       if (userUpdateResult.acknowledged && userUpdateResult.modifiedCount > 0) {
@@ -154,7 +153,7 @@ exports.deleteAllAiResponsesService = async userId => {
 };
 
 module.exports.getSessionByObjectIdService = async sessionId => {
-  const result = await Gemma2AiSession.findOne({
+  const result = await MistralAiSession.findOne({
     _id: sessionId,
   });
 

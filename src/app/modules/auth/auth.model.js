@@ -56,6 +56,12 @@ const UserSchema = new mongoose.Schema(
     gemma2AiSessions: [
       { type: mongoose.Schema.Types.ObjectId, ref: 'Gemma2AiSession' },
     ],
+    mistralAiSessions: [
+      { type: mongoose.Schema.Types.ObjectId, ref: 'MistralAiSession' },
+    ],
+    smaugAiSessions: [
+      { type: mongoose.Schema.Types.ObjectId, ref: 'SmaugAiSession' },
+    ],
     friendRequests: [
       {
         sender: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },

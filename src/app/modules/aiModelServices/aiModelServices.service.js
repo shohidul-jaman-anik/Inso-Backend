@@ -318,7 +318,7 @@ mistralNamespace.on('connection', socket => {
         await aiSession.save({ session });
         await UserModel.findByIdAndUpdate(
           userId,
-          { $push: { gemma2AiSessions: aiSession._id } },
+          { $push: { mistralAiSessions: aiSession._id } },
           { session },
         );
       }

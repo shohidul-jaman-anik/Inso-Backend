@@ -3,7 +3,6 @@ const { sendResponse } = require('../../../shared/sendResponse');
 const { catchAsync } = require('../../../shared/catchAsync');
 const {
   deleteAllAiResponsesService,
-  deleteOneGemma2Session,
   getSessionByObjectIdService,
   getAllResponseByUseridService,
   GetMistralAiSessionBySessionId,
@@ -106,7 +105,7 @@ exports.getSessionByObjectId = catchAsync(async (req, res) => {
 
 exports.deleteOneAiResponse = catchAsync(async (req, res) => {
   const id = req.params?.sessionId;
-  const result = await deleteOneGemma2Session(id);
+  const result = await deleteOneMistralSession(id);
   console.log(result, 'resultttt');
   if (!result.success) {
     return res.status(httpStatus.INTERNAL_SERVER_ERROR).json({

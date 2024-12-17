@@ -23,18 +23,18 @@ const aiSocketEndpoint = [
     history: '/gemma2-ai/get-all-response-by-userid/',
     delete: '/gemma2-ai/delete-single-response/',
   },
-  // {
-  //   title: 'Mistral',
-  //   socket: {
-  //     base: 'https://insocloud.com/mistral',
-  //     emmit: 'mistral_ask_question',
-  //     chunk: 'mistral_response_chunk_received',
-  //     response: 'mistral_response_received',
-  //   },
-  //   enabled: true,
-  //   history: '/mistral-ai/get-all-response-by-userid/',
-  //   delete: '/mistral-ai/delete-single-response/',
-  // },
+  {
+    title: 'Mistral',
+    socket: {
+      base: 'https://insocloud.com/mistral',
+      emmit: 'mistral_ask_question',
+      chunk: 'mistral_response_chunk_received',
+      response: 'mistral_response_received',
+    },
+    enabled: true,
+    history: '/mistral-ai/get-all-response-by-userid/',
+    delete: '/mistral-ai/delete-single-response/',
+  },
 ];
 
 module.exports = { aiSocketEndpoint };
