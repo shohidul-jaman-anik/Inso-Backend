@@ -6,6 +6,7 @@ const {
   getSessionByObjectIdService,
   getAllResponseByUseridService,
   GetMistralAiSessionBySessionId,
+  deleteOneMistralSession,
 } = require('./mistral.service');
 const { getMistralSocket } = require('../../../../server');
 
