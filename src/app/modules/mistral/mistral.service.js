@@ -17,7 +17,7 @@ module.exports.getAllResponseByUseridService = async userId => {
     .select('email profile')
     .populate({
       path: 'mistralAiSessions',
-      model: 'mistral',
+      model: 'Mistral',
     });
   if (!sessionData) {
     return {
