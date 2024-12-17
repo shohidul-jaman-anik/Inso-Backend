@@ -15,7 +15,7 @@ module.exports.getAllResponseByUseridService = async userId => {
     .select('email profile')
     .populate({
       path: 'smaugAiSessions',
-      model: 'Gemma2',
+      model: 'Smaug',
     });
   if (!sessionData) {
     return {
