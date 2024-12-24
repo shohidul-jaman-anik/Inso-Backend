@@ -18,7 +18,7 @@ services:
       - PORT=5000
       - REDIS_HOST=redis
       - REDIS_PORT=6379
-      - MONGO_URI=mongodb://mongo:27017/your_database_name
+      - MONGO_URI=mongodb://mongo:27017/InsoAi
     ports:
       - '5000:5000'
     networks:
@@ -90,6 +90,20 @@ services:
       - '27017:27017'
     volumes:
       - mongo_data:/data/db
+    networks:
+      - elk-stack
+
+
+  # RabbitMQ
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - '5672:5672'  # AMQP port
+      - '15672:15672' # Management UI
+    environment:
+      RABBITMQ_DEFAULT_USER: user
+      RABBITMQ_DEFAULT_PASS: password
     networks:
       - elk-stack
 
